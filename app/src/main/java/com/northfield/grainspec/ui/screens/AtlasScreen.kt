@@ -94,6 +94,7 @@ fun AtlasScreen(
             Text(
                 text = stringResource(R.string.atlas_title),
                 style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.weight(1f),
             )
             Text(
                 text = stringResource(
@@ -314,7 +315,10 @@ private fun SpeciesSpecimenCard(
                     fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     Text(
                         text = stringResource(R.string.atlas_janka_fmt, species.jankaLbf),
                         style = TabularMetricStyle,
@@ -386,7 +390,10 @@ private fun SpeciesMonographSheet(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 MetricChip(stringResource(R.string.atlas_janka_fmt, species.jankaLbf))
                 MetricChip(stringResource(R.string.atlas_sg_fmt, species.specificGravity))
                 MetricChip(
@@ -429,7 +436,10 @@ private fun SpeciesMonographSheet(
                     stringResource(R.string.monograph_lookalikes_section),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     lookalikes.forEach { other ->
                         FilterChip(
                             selected = false,

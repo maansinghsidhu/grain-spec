@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -38,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -60,6 +62,9 @@ import com.northfield.grainspec.ui.state.GrainSpecUiState
 import com.northfield.grainspec.ui.state.GrainSpecViewModel
 import com.northfield.grainspec.ui.state.GrainWorkspace
 import com.northfield.grainspec.ui.theme.GrainSpecTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.io.ByteArrayOutputStream
 
 private const val PRIVACY_POLICY_URL =
     "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#grain-spec"
@@ -73,13 +78,16 @@ private data class BackupExportLaunchers(
 @Composable
 private fun rememberBackupLaunchers(viewModel: GrainSpecViewModel): BackupExportLaunchers {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val csvExporter = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/csv"),
     ) { uri ->
         if (uri != null) {
-            runCatching {
-                context.contentResolver.openOutputStream(uri)?.use {
-                    it.write(viewModel.exportCsvString().encodeToByteArray())
+            scope.launch(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use {
+                        it.write(viewModel.exportCsvString().encodeToByteArray())
+                    }
                 }
             }
         }
@@ -88,9 +96,11 @@ private fun rememberBackupLaunchers(viewModel: GrainSpecViewModel): BackupExport
         contract = ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
         if (uri != null) {
-            runCatching {
-                context.contentResolver.openOutputStream(uri)?.use {
-                    it.write(viewModel.exportBackupJsonBytes())
+            scope.launch(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use {
+                        it.write(viewModel.exportBackupJsonBytes())
+                    }
                 }
             }
         }
@@ -99,9 +109,21 @@ private fun rememberBackupLaunchers(viewModel: GrainSpecViewModel): BackupExport
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
         if (uri != null) {
-            runCatching {
-                context.contentResolver.openInputStream(uri)?.use {
-                    viewModel.importBackupJsonBytes(it.readBytes())
+            scope.launch(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        val maxRead = GrainSpecExporter.MAX_IMPORT_BYTES + 1
+                        val out = ByteArrayOutputStream()
+                        val buf = ByteArray(8192)
+                        var total = 0
+                        while (total < maxRead) {
+                            val read = stream.read(buf, 0, minOf(buf.size, maxRead - total))
+                            if (read <= 0) break
+                            out.write(buf, 0, read)
+                            total += read
+                        }
+                        viewModel.importBackupJsonBytes(out.toByteArray())
+                    }
                 }
             }
         }
@@ -334,7 +356,9 @@ private fun BenchTopBar(
                             MaterialTheme.colorScheme.primaryContainer
                         },
                         shape = MaterialTheme.shapes.small,
-                        modifier = Modifier.testTag("btn_top_pro_badge"),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("btn_top_pro_badge"),
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),

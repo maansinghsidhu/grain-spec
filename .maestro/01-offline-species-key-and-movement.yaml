@@ -1,0 +1,68 @@
+appId: com.northfield.grainspec
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "loupe_screen"
+    timeout: 12000
+- tapOn:
+    id: "chip_zoom_5x"
+- takeScreenshot: "btn_01_loupe_5x"
+- tapOn:
+    id: "nav_atlas"
+- extendedWaitUntil:
+    visible:
+      id: "atlas_screen"
+    timeout: 8000
+- tapOn:
+    id: "chip_atlas_ring"
+- tapOn:
+    id: "input_atlas_search"
+- inputText: "White Oak"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: "species_card_white_oak"
+    timeout: 6000
+- tapOn:
+    id: "species_card_white_oak"
+- extendedWaitUntil:
+    visible:
+      id: "species_monograph_sheet"
+    timeout: 6000
+- takeScreenshot: "btn_02_monograph"
+- tapOn:
+    id: "btn_monograph_simulate"
+- extendedWaitUntil:
+    visible:
+      id: "movement_screen"
+    timeout: 8000
+- assertVisible:
+    id: "end_grain_movement_canvas"
+- tapOn:
+    id: "chip_sim_diffuse"
+- tapOn:
+    id: "chip_sim_ring"
+- swipe:
+    start: "8%, 72%"
+    end: "8%, 35%"
+- extendedWaitUntil:
+    visible:
+      id: "chip_cut_quartersawn"
+    timeout: 6000
+- tapOn:
+    id: "chip_cut_quartersawn"
+- assertVisible:
+    id: "txt_movement_delta_mm"
+- takeScreenshot: "btn_03_movement_canvas"
+- swipe:
+    start: "8%, 75%"
+    end: "8%, 30%"
+- extendedWaitUntil:
+    visible:
+      id: "btn_cycle_compare"
+    timeout: 6000
+- tapOn:
+    id: "btn_cycle_compare"
+- takeScreenshot: "btn_04_janka_comparator"

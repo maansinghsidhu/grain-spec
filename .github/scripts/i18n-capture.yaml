@@ -13,3 +13,17 @@ appId: com.northfield.grainspec
       id: "atlas_screen"
     timeout: 8000
 - takeScreenshot: "i18n_${LOCALE}_02_atlas"
+- tapOn:
+    id: "nav_movement"
+- extendedWaitUntil:
+    visible:
+      id: "movement_screen"
+    timeout: 8000
+- takeScreenshot: "i18n_${LOCALE}_03_movement"
+- tapOn:
+    id: "nav_shoplog"
+- extendedWaitUntil:
+    visible:
+      id: "shoplog_screen"
+    timeout: 8000
+- takeScreenshot: "i18n_${LOCALE}_04_shoplog"

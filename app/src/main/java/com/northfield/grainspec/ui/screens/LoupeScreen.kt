@@ -52,9 +52,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +70,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.northfield.grainspec.R
 import com.northfield.grainspec.data.remote.TimberAiDiagnosis
@@ -94,6 +98,7 @@ fun LoupeScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val haptics = LocalHapticFeedback.current
     var hasCameraPermission by remember {
         mutableStateOf(
@@ -101,7 +106,20 @@ fun LoupeScreen(
                 PackageManager.PERMISSION_GRANTED,
         )
     }
-    var selectedSampleSpeciesId by remember { mutableStateOf(state.movement.selectedSpecies.id) }
+    var selectedSampleSpeciesId by rememberSaveable { mutableStateOf(state.movement.selectedSpecies.id) }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasCameraPermission = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.CAMERA,
+                ) == PackageManager.PERMISSION_GRANTED
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val cameraPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -200,7 +218,7 @@ private fun LoupeViewportCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(236.dp)
+            .heightIn(min = 248.dp)
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .border(
@@ -273,8 +291,8 @@ private fun CameraPermissionFallback(
 ) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(20.dp),
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, top = 64.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -343,15 +361,19 @@ private fun CameraXLoupePreview(
             executor,
         )
         onDispose {
-            runCatching { future.get().unbindAll() }
+            if (future.isDone) {
+                runCatching { future.get().unbindAll() }
+            }
         }
     }
 
-    boundCamera?.let { cam ->
-        runCatching {
-            val linear = ((zoomRatio - 1f) / 9f).coerceIn(0f, 1f)
-            cam.cameraControl.setLinearZoom(linear)
-            cam.cameraControl.enableTorch(torchEnabled)
+    LaunchedEffect(boundCamera, zoomRatio, torchEnabled) {
+        boundCamera?.let { cam ->
+            runCatching {
+                val linear = ((zoomRatio - 1f) / 9f).coerceIn(0f, 1f)
+                cam.cameraControl.setLinearZoom(linear)
+                cam.cameraControl.enableTorch(torchEnabled)
+            }
         }
     }
 
@@ -375,24 +397,21 @@ private fun LoupeControlsCard(
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Text(
+                text = stringResource(R.string.loupe_zoom_label, zoomRatio),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    text = stringResource(R.string.loupe_zoom_label, zoomRatio),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(1f, 3f, 5f, 10f).forEach { preset ->
-                        FilterChip(
-                            selected = kotlin.math.abs(zoomRatio - preset) < 0.3f,
-                            onClick = { onZoomChange(preset) },
-                            label = { Text("${preset.toInt()}x", style = TabularMetricStyle) },
-                            modifier = Modifier.testTag("chip_zoom_${preset.toInt()}x"),
-                        )
-                    }
+                listOf(1f, 3f, 5f, 10f).forEach { preset ->
+                    FilterChip(
+                        selected = kotlin.math.abs(zoomRatio - preset) < 0.3f,
+                        onClick = { onZoomChange(preset) },
+                        label = { Text("${preset.toInt()}x", style = TabularMetricStyle) },
+                        modifier = Modifier.testTag("chip_zoom_${preset.toInt()}x"),
+                    )
                 }
             }
 
@@ -476,6 +495,7 @@ private fun QuickKeyCard(
                 Text(
                     text = stringResource(R.string.loupe_quick_key_title),
                     style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
                 )
                 FilledTonalButton(
                     onClick = onOpenAtlas,
@@ -560,6 +580,7 @@ private fun DiagnosisResultCard(
                     text = diagnosis.primarySpeciesName,
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.weight(1f),
                 )
                 Surface(
                     color = MaterialTheme.colorScheme.secondary,

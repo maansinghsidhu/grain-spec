@@ -412,6 +412,7 @@ private fun AddLumberLotDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         title = { Text(stringResource(R.string.shoplog_add_lot)) },
         text = {
             AddLotFieldsColumn(
@@ -499,7 +500,10 @@ private fun AddLotFieldsColumn(
                 .fillMaxWidth()
                 .testTag("input_lot_code"),
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             quickSpecies.forEach { sp ->
                 FilterChip(
                     selected = sp.id == selectedSpeciesId,
@@ -535,7 +539,10 @@ private fun AddLotFieldsColumn(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             listOf("Clear FAS", "End-Check", "Cup & Bow", "Wane").forEach { tag ->
                 FilterChip(
                     selected = selectedDefect == tag,

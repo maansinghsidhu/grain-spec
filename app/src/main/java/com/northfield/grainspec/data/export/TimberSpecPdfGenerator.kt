@@ -58,18 +58,21 @@ object TimberSpecPdfGenerator {
             val file = File(exportDir, "GrainSpec_${safeId}_SpecSheet.pdf")
 
             val doc = PdfDocument()
-            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
-            val page = doc.startPage(pageInfo)
-            val paints = PdfPaints()
+            try {
+                val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
+                val page = doc.startPage(pageInfo)
+                val paints = PdfPaints()
 
-            var y = drawHeader(page.canvas, species, paints)
-            y = drawMechanicalSection(page.canvas, species, movement, paints, y)
-            y = drawMovementSection(page.canvas, movement, paints, y)
-            drawSafetyAndNotes(page.canvas, species, lotNotes, paints, y)
+                var y = drawHeader(page.canvas, species, paints)
+                y = drawMechanicalSection(page.canvas, species, movement, paints, y)
+                y = drawMovementSection(page.canvas, movement, paints, y)
+                drawSafetyAndNotes(page.canvas, species, lotNotes, paints, y)
 
-            doc.finishPage(page)
-            FileOutputStream(file).use { out -> doc.writeTo(out) }
-            doc.close()
+                doc.finishPage(page)
+                FileOutputStream(file).use { out -> doc.writeTo(out) }
+            } finally {
+                doc.close()
+            }
 
             FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         }
