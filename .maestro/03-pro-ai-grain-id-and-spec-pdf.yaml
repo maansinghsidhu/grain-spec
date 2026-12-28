@@ -40,6 +40,13 @@ appId: com.northfield.grainspec
     visible:
       id: "loupe_diagnosis_card"
     timeout: 8000
+- swipe:
+    start: "10%, 70%"
+    end: "10%, 35%"
+- extendedWaitUntil:
+    visible:
+      id: "btn_diagnosis_monograph"
+    timeout: 6000
 - takeScreenshot: "btn_08_loupe_pro_diagnosis"
 - tapOn:
     id: "btn_open_settings"

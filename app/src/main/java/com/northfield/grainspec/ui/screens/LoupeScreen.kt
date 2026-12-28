@@ -187,15 +187,6 @@ fun LoupeScreen(
             onInspect = { onRunInspection(selectedSampleSpeciesId) },
         )
 
-        QuickKeyCard(
-            selectedPore = state.keyCriteria.poreAnatomy,
-            candidateSpecies = state.atlasMatches.take(4).map { it.species },
-            selectedSampleSpeciesId = selectedSampleSpeciesId,
-            onSelectSampleSpecies = { selectedSampleSpeciesId = it.id },
-            onTogglePoreFilter = onTogglePoreFilter,
-            onOpenAtlas = onOpenAtlas,
-        )
-
         state.loupe.lastDiagnosis?.let { diagnosis ->
             DiagnosisResultCard(
                 diagnosis = diagnosis,
@@ -205,6 +196,15 @@ fun LoupeScreen(
                 onOpenPaywall = onOpenPaywall,
             )
         }
+
+        QuickKeyCard(
+            selectedPore = state.keyCriteria.poreAnatomy,
+            candidateSpecies = state.atlasMatches.take(4).map { it.species },
+            selectedSampleSpeciesId = selectedSampleSpeciesId,
+            onSelectSampleSpecies = { selectedSampleSpeciesId = it.id },
+            onTogglePoreFilter = onTogglePoreFilter,
+            onOpenAtlas = onOpenAtlas,
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
     }
@@ -219,10 +219,13 @@ private fun LoupeViewportCard(
     onRequestPermission: () -> Unit,
     onToggleTorch: () -> Unit,
 ) {
+    val viewportModifier = if (hasCameraPermission) {
+        Modifier.fillMaxWidth().height(256.dp)
+    } else {
+        Modifier.fillMaxWidth().heightIn(min = 256.dp)
+    }
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 248.dp)
+        modifier = viewportModifier
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .border(
@@ -235,7 +238,7 @@ private fun LoupeViewportCard(
             CameraXLoupePreview(
                 zoomRatio = zoomRatio,
                 torchEnabled = torchEnabled,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.matchParentSize(),
             )
         } else {
             CameraPermissionFallback(
@@ -244,7 +247,10 @@ private fun LoupeViewportCard(
             )
         }
 
-        LoupeReticleOverlay(zoomRatio = zoomRatio)
+        LoupeReticleOverlay(
+            zoomRatio = zoomRatio,
+            modifier = Modifier.matchParentSize(),
+        )
 
         Row(
             modifier = Modifier
@@ -340,6 +346,7 @@ private fun CameraXLoupePreview(
 
     val previewView = remember {
         PreviewView(context).apply {
+            implementationMode = PreviewView.ImplementationMode.COMPATIBLE
             scaleType = PreviewView.ScaleType.FILL_CENTER
         }
     }
