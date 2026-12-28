@@ -384,6 +384,7 @@ private fun CameraXLoupePreview(
     AndroidView(factory = { previewView }, modifier = modifier)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LoupeControlsCard(
     zoomRatio: Float,

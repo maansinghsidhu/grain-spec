@@ -3,7 +3,7 @@
 **Fecha de vigencia:** 28 de diciembre de 2026  
 **Desarrollador:** Northfield Software LTD (Maani Singh)  
 **Dirección:** 89 Queens Head Road, Birmingham, Reino Unido  
-**Contacto:** maanindersinghsidhu@gmail.com  
+**Contacto:** support@northfieldsoftware.co.uk  
 **URL de la política pública:** https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#grain-spec
 
 ## 1. Datos Locales Offline
@@ -20,4 +20,4 @@ El permiso de cámara (`android.permission.CAMERA`) se utiliza exclusivamente de
 GrainSpec contiene **cero SDKs de publicidad de terceros**. Las suscripciones y compras vitalicias se procesan estrictamente mediante Google Play Billing.
 
 ## 5. Eliminación de Datos y Contacto
-Para solicitar la eliminación de registros de respaldo en la nube, envíe un correo a `maanindersinghsidhu@gmail.com` con el correo de su cuenta o cierre sesión y elimine los registros sincronizados en Ajustes.
+Para solicitar la eliminación de registros de respaldo en la nube, envíe un correo a `support@northfieldsoftware.co.uk` con el correo de su cuenta o cierre sesión y elimine los registros sincronizados en Ajustes.

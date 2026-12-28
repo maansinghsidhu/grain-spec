@@ -259,6 +259,7 @@ private fun AtlasFilterStrip(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SpeciesSpecimenCard(
     species: WoodSpecies,
