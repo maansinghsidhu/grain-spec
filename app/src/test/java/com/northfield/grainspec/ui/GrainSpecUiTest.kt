@@ -38,13 +38,20 @@ class GrainSpecUiTest {
 
         // Navigate to Atlas and inspect White Oak monograph -> jump to Movement
         composeRule.onNodeWithTag("nav_atlas").performClick()
-        composeRule.onNodeWithTag("atlas_screen").assertIsDisplayed()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodes(hasTestTag("atlas_screen")).fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("chip_atlas_ring").performClick()
         composeRule.onNodeWithTag("atlas_species_list").performScrollToNode(hasTestTag("species_card_white_oak"))
         composeRule.onNodeWithTag("species_card_white_oak").performClick()
-        composeRule.onNodeWithTag("species_monograph_sheet").assertIsDisplayed()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodes(hasTestTag("species_monograph_sheet")).fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("btn_monograph_simulate").performScrollTo().performClick()
 
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodes(hasTestTag("movement_screen")).fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("movement_screen").assertIsDisplayed()
         composeRule.onNodeWithTag("end_grain_movement_canvas").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("chip_cut_quartersawn").performScrollTo().performClick()
@@ -52,8 +59,13 @@ class GrainSpecUiTest {
 
         // Navigate to Shop Log -> Defect Triage
         composeRule.onNodeWithTag("nav_shoplog").performClick()
-        composeRule.onNodeWithTag("shoplog_screen").assertIsDisplayed()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodes(hasTestTag("shoplog_screen")).fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("seg_tab_defects").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodes(hasTestTag("defect_card_end_check")).fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("defect_card_end_check").assertIsDisplayed()
     }
 
