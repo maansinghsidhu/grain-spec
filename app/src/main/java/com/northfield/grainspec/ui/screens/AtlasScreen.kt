@@ -94,6 +94,7 @@ fun AtlasScreen(
             Text(
                 text = stringResource(R.string.atlas_title),
                 style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.weight(1f),
             )
             Text(
                 text = stringResource(
@@ -258,6 +259,7 @@ private fun AtlasFilterStrip(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SpeciesSpecimenCard(
     species: WoodSpecies,
@@ -314,7 +316,10 @@ private fun SpeciesSpecimenCard(
                     fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     Text(
                         text = stringResource(R.string.atlas_janka_fmt, species.jankaLbf),
                         style = TabularMetricStyle,
@@ -386,7 +391,10 @@ private fun SpeciesMonographSheet(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 MetricChip(stringResource(R.string.atlas_janka_fmt, species.jankaLbf))
                 MetricChip(stringResource(R.string.atlas_sg_fmt, species.specificGravity))
                 MetricChip(
@@ -405,42 +413,52 @@ private fun SpeciesMonographSheet(
             )
 
             HorizontalDivider()
-
-            Text(stringResource(R.string.monograph_macro_section), style = MaterialTheme.typography.titleMedium)
-            Text(species.macroSummary, style = MaterialTheme.typography.bodyLarge)
-
-            Text(stringResource(R.string.monograph_safety_section), style = MaterialTheme.typography.titleMedium)
-            Text(
-                "${species.sensitizerLevel.name}: ${species.sensitizerNotes}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (species.sensitizerLevel == SensitizerLevel.NONE) {
-                    MaterialTheme.colorScheme.onSurface
-                } else {
-                    MaterialTheme.colorScheme.error
-                },
-            )
-
-            Text(stringResource(R.string.monograph_workability_section), style = MaterialTheme.typography.titleMedium)
-            Text(species.workabilityNotes, style = MaterialTheme.typography.bodyMedium)
-
-            val lookalikes = species.lookalikeIds.mapNotNull { XylariumCatalog.findById(it) }
-            if (lookalikes.isNotEmpty()) {
-                Text(
-                    stringResource(R.string.monograph_lookalikes_section),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    lookalikes.forEach { other ->
-                        FilterChip(
-                            selected = false,
-                            onClick = { onSelectLookalike(other) },
-                            label = { Text(other.commonName) },
-                        )
-                    }
-                }
-            }
-
+            MonographDetailsBody(species = species, onSelectLookalike = onSelectLookalike)
             Spacer(modifier = Modifier.height(18.dp))
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MonographDetailsBody(
+    species: WoodSpecies,
+    onSelectLookalike: (WoodSpecies) -> Unit,
+) {
+    Text(stringResource(R.string.monograph_macro_section), style = MaterialTheme.typography.titleMedium)
+    Text(species.macroSummary, style = MaterialTheme.typography.bodyLarge)
+
+    Text(stringResource(R.string.monograph_safety_section), style = MaterialTheme.typography.titleMedium)
+    Text(
+        "${species.sensitizerLevel.name}: ${species.sensitizerNotes}",
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (species.sensitizerLevel == SensitizerLevel.NONE) {
+            MaterialTheme.colorScheme.onSurface
+        } else {
+            MaterialTheme.colorScheme.error
+        },
+    )
+
+    Text(stringResource(R.string.monograph_workability_section), style = MaterialTheme.typography.titleMedium)
+    Text(species.workabilityNotes, style = MaterialTheme.typography.bodyMedium)
+
+    val lookalikes = species.lookalikeIds.mapNotNull { XylariumCatalog.findById(it) }
+    if (lookalikes.isNotEmpty()) {
+        Text(
+            stringResource(R.string.monograph_lookalikes_section),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            lookalikes.forEach { other ->
+                FilterChip(
+                    selected = false,
+                    onClick = { onSelectLookalike(other) },
+                    label = { Text(other.commonName) },
+                )
+            }
         }
     }
 }

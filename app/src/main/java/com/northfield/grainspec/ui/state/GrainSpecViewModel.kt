@@ -478,16 +478,16 @@ class GrainSpecViewModel(application: Application) : AndroidViewModel(applicatio
                         payload.lots.forEach { rec ->
                             dao.upsertLot(
                                 LumberLotEntity(
-                                    lotCode = rec.lotCode,
-                                    speciesId = rec.speciesId,
-                                    speciesName = rec.speciesName,
-                                    boardFeet = rec.boardFeet,
-                                    moisturePct = rec.moisturePct,
-                                    thicknessMm = rec.thicknessMm,
-                                    widthMm = rec.widthMm,
-                                    defectTag = rec.defectTag,
-                                    kilnStatus = rec.kilnStatus,
-                                    notes = rec.notes,
+                                    lotCode = rec.lotCode.trim().take(48).ifBlank { "LOT-IMP" },
+                                    speciesId = rec.speciesId.trim().take(48),
+                                    speciesName = rec.speciesName.trim().take(64),
+                                    boardFeet = rec.boardFeet.coerceIn(0.5, 50_000.0),
+                                    moisturePct = rec.moisturePct.coerceIn(3.0, 80.0),
+                                    thicknessMm = rec.thicknessMm.coerceIn(3.0, 250.0),
+                                    widthMm = rec.widthMm.coerceIn(10.0, 1500.0),
+                                    defectTag = rec.defectTag.trim().take(48),
+                                    kilnStatus = rec.kilnStatus.trim().take(48),
+                                    notes = rec.notes.trim().take(300),
                                     updatedAtEpochMs = rec.updatedAtEpochMs,
                                 ),
                             )

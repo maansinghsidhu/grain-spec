@@ -3,7 +3,7 @@
 **Yürürlük Tarihi:** 28 Aralık 2026  
 **Geliştirici:** Northfield Software LTD (Maani Singh)  
 **Adres:** 89 Queens Head Road, Birmingham, Birleşik Krallık  
-**İletişim:** maanindersinghsidhu@gmail.com  
+**İletişim:** support@northfieldsoftware.co.uk  
 **Genel Politika URL’si:** https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#grain-spec
 
 ## 1. Yerel Çevrimdışı Veriler
@@ -20,4 +20,4 @@ Kamera izni (`android.permission.CAMERA`), yalnızca 10x Makro Büyüteç ekran�
 GrainSpec **sıfır üçüncü taraf reklam SDK’sı** içerir. Uygulama içi abonelikler ve ömür boyu yükseltmeler kesinlikle Google Play Billing aracılığıyla işlenir.
 
 ## 5. Veri Silme ve İletişim
-Bulut yedekleme verilerinin silinmesini talep etmek için `maanindersinghsidhu@gmail.com` adresine hesap e-postanızla bir e-posta gönderin veya Ayarlar kısmından oturumu kapatıp senkronize edilen kayıtları kaldırın.
+Bulut yedekleme verilerinin silinmesini talep etmek için `support@northfieldsoftware.co.uk` adresine hesap e-postanızla bir e-posta gönderin veya Ayarlar kısmından oturumu kapatıp senkronize edilen kayıtları kaldırın.

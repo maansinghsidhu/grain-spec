@@ -143,7 +143,10 @@ private fun MovementHeaderSection(
         }
     }
 
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         FilterChip(
             selected = movement.canvasAnatomy == PoreAnatomy.RING_POROUS,
             onClick = { onSelectAnatomy(PoreAnatomy.RING_POROUS) },
@@ -196,6 +199,7 @@ private fun MovementResultCard(calc: com.northfield.grainspec.domain.engine.Move
                     text = stringResource(R.string.movement_tr_ratio_fmt, calc.trRatio),
                     style = TabularMetricStyle,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.weight(1f),
                 )
                 Text(
                     text = "${calc.stabilityRating.name} · ${calc.cuppingRisk.name}",
@@ -224,7 +228,10 @@ private fun MovementSlidersCard(
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 FilterChip(
                     selected = movement.grainCut == GrainCut.FLATSAWN_TANGENTIAL,
                     onClick = { onSelectCut(GrainCut.FLATSAWN_TANGENTIAL) },

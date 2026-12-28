@@ -11,12 +11,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 @Composable
 fun LoupeReticleOverlay(
     zoomRatio: Float,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier.fillMaxSize(),
 ) {
     val brassRing = MaterialTheme.colorScheme.tertiary
     val reticleStroke = MaterialTheme.colorScheme.secondary
 
-    Canvas(modifier = modifier.fillMaxSize()) {
+    Canvas(modifier = modifier) {
         val cx = size.width / 2f
         val cy = size.height / 2f
         val outerRadius = minOf(size.width, size.height) * 0.36f

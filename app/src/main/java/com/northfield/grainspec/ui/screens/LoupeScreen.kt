@@ -52,9 +52,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +70,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.northfield.grainspec.R
 import com.northfield.grainspec.data.remote.TimberAiDiagnosis
@@ -78,7 +82,39 @@ import com.northfield.grainspec.ui.components.LoupeReticleOverlay
 import com.northfield.grainspec.ui.state.GrainSpecUiState
 import com.northfield.grainspec.ui.theme.TabularMetricStyle
 
-@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun rememberCameraPermissionState(): Pair<Boolean, () -> Unit> {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var hasCameraPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED,
+        )
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasCameraPermission = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.CAMERA,
+                ) == PackageManager.PERMISSION_GRANTED
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        hasCameraPermission = granted
+    }
+
+    return hasCameraPermission to { launcher.launch(Manifest.permission.CAMERA) }
+}
+
 @Composable
 fun LoupeScreen(
     state: GrainSpecUiState,
@@ -95,19 +131,8 @@ fun LoupeScreen(
 ) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
-    var hasCameraPermission by remember {
-        mutableStateOf(
-            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-                PackageManager.PERMISSION_GRANTED,
-        )
-    }
-    var selectedSampleSpeciesId by remember { mutableStateOf(state.movement.selectedSpecies.id) }
-
-    val cameraPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        hasCameraPermission = granted
-    }
+    val (hasCameraPermission, requestCameraPermission) = rememberCameraPermissionState()
+    var selectedSampleSpeciesId by rememberSaveable { mutableStateOf(state.movement.selectedSpecies.id) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -131,10 +156,7 @@ fun LoupeScreen(
             .testTag("loupe_screen"),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(
-            text = stringResource(R.string.loupe_title),
-            style = MaterialTheme.typography.headlineMedium,
-        )
+        Text(text = stringResource(R.string.loupe_title), style = MaterialTheme.typography.headlineMedium)
         Text(
             text = stringResource(R.string.loupe_subtitle),
             style = MaterialTheme.typography.bodyMedium,
@@ -146,7 +168,7 @@ fun LoupeScreen(
             zoomRatio = state.loupe.zoomRatio,
             torchEnabled = state.loupe.torchEnabled,
             activePhotoLabel = state.loupe.activePhotoLabel,
-            onRequestPermission = { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) },
+            onRequestPermission = requestCameraPermission,
             onToggleTorch = onToggleTorch,
         )
 
@@ -165,15 +187,6 @@ fun LoupeScreen(
             onInspect = { onRunInspection(selectedSampleSpeciesId) },
         )
 
-        QuickKeyCard(
-            selectedPore = state.keyCriteria.poreAnatomy,
-            candidateSpecies = state.atlasMatches.take(4).map { it.species },
-            selectedSampleSpeciesId = selectedSampleSpeciesId,
-            onSelectSampleSpecies = { selectedSampleSpeciesId = it.id },
-            onTogglePoreFilter = onTogglePoreFilter,
-            onOpenAtlas = onOpenAtlas,
-        )
-
         state.loupe.lastDiagnosis?.let { diagnosis ->
             DiagnosisResultCard(
                 diagnosis = diagnosis,
@@ -183,6 +196,15 @@ fun LoupeScreen(
                 onOpenPaywall = onOpenPaywall,
             )
         }
+
+        QuickKeyCard(
+            selectedPore = state.keyCriteria.poreAnatomy,
+            candidateSpecies = state.atlasMatches.take(4).map { it.species },
+            selectedSampleSpeciesId = selectedSampleSpeciesId,
+            onSelectSampleSpecies = { selectedSampleSpeciesId = it.id },
+            onTogglePoreFilter = onTogglePoreFilter,
+            onOpenAtlas = onOpenAtlas,
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
     }
@@ -197,10 +219,13 @@ private fun LoupeViewportCard(
     onRequestPermission: () -> Unit,
     onToggleTorch: () -> Unit,
 ) {
+    val viewportModifier = if (hasCameraPermission) {
+        Modifier.fillMaxWidth().height(256.dp)
+    } else {
+        Modifier.fillMaxWidth().heightIn(min = 256.dp)
+    }
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(236.dp)
+        modifier = viewportModifier
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .border(
@@ -213,7 +238,7 @@ private fun LoupeViewportCard(
             CameraXLoupePreview(
                 zoomRatio = zoomRatio,
                 torchEnabled = torchEnabled,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.matchParentSize(),
             )
         } else {
             CameraPermissionFallback(
@@ -222,7 +247,10 @@ private fun LoupeViewportCard(
             )
         }
 
-        LoupeReticleOverlay(zoomRatio = zoomRatio)
+        LoupeReticleOverlay(
+            zoomRatio = zoomRatio,
+            modifier = Modifier.matchParentSize(),
+        )
 
         Row(
             modifier = Modifier
@@ -273,8 +301,8 @@ private fun CameraPermissionFallback(
 ) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(20.dp),
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, top = 64.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -318,6 +346,7 @@ private fun CameraXLoupePreview(
 
     val previewView = remember {
         PreviewView(context).apply {
+            implementationMode = PreviewView.ImplementationMode.COMPATIBLE
             scaleType = PreviewView.ScaleType.FILL_CENTER
         }
     }
@@ -343,21 +372,26 @@ private fun CameraXLoupePreview(
             executor,
         )
         onDispose {
-            runCatching { future.get().unbindAll() }
+            if (future.isDone) {
+                runCatching { future.get().unbindAll() }
+            }
         }
     }
 
-    boundCamera?.let { cam ->
-        runCatching {
-            val linear = ((zoomRatio - 1f) / 9f).coerceIn(0f, 1f)
-            cam.cameraControl.setLinearZoom(linear)
-            cam.cameraControl.enableTorch(torchEnabled)
+    LaunchedEffect(boundCamera, zoomRatio, torchEnabled) {
+        boundCamera?.let { cam ->
+            runCatching {
+                val linear = ((zoomRatio - 1f) / 9f).coerceIn(0f, 1f)
+                cam.cameraControl.setLinearZoom(linear)
+                cam.cameraControl.enableTorch(torchEnabled)
+            }
         }
     }
 
     AndroidView(factory = { previewView }, modifier = modifier)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LoupeControlsCard(
     zoomRatio: Float,
@@ -375,24 +409,21 @@ private fun LoupeControlsCard(
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Text(
+                text = stringResource(R.string.loupe_zoom_label, zoomRatio),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    text = stringResource(R.string.loupe_zoom_label, zoomRatio),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(1f, 3f, 5f, 10f).forEach { preset ->
-                        FilterChip(
-                            selected = kotlin.math.abs(zoomRatio - preset) < 0.3f,
-                            onClick = { onZoomChange(preset) },
-                            label = { Text("${preset.toInt()}x", style = TabularMetricStyle) },
-                            modifier = Modifier.testTag("chip_zoom_${preset.toInt()}x"),
-                        )
-                    }
+                listOf(1f, 3f, 5f, 10f).forEach { preset ->
+                    FilterChip(
+                        selected = kotlin.math.abs(zoomRatio - preset) < 0.3f,
+                        onClick = { onZoomChange(preset) },
+                        label = { Text("${preset.toInt()}x", style = TabularMetricStyle) },
+                        modifier = Modifier.testTag("chip_zoom_${preset.toInt()}x"),
+                    )
                 }
             }
 
@@ -476,6 +507,7 @@ private fun QuickKeyCard(
                 Text(
                     text = stringResource(R.string.loupe_quick_key_title),
                     style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
                 )
                 FilledTonalButton(
                     onClick = onOpenAtlas,
@@ -560,6 +592,7 @@ private fun DiagnosisResultCard(
                     text = diagnosis.primarySpeciesName,
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.weight(1f),
                 )
                 Surface(
                     color = MaterialTheme.colorScheme.secondary,

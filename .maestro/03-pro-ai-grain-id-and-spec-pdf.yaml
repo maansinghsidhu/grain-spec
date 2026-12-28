@@ -1,0 +1,57 @@
+appId: com.northfield.grainspec
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "loupe_screen"
+    timeout: 12000
+- tapOn:
+    id: "btn_top_pro_badge"
+- extendedWaitUntil:
+    visible:
+      id: "pro_paywall_sheet"
+    timeout: 6000
+- assertVisible:
+    id: "btn_plan_grainspec_pro_monthly"
+- assertVisible:
+    id: "btn_plan_grainspec_pro_yearly"
+- assertVisible:
+    id: "btn_plan_grainspec_pro_lifetime"
+- swipe:
+    start: "10%, 75%"
+    end: "10%, 30%"
+- extendedWaitUntil:
+    visible:
+      id: "switch_paywall_pro_preview"
+    timeout: 6000
+- tapOn:
+    id: "switch_paywall_pro_preview"
+- takeScreenshot: "btn_07_pro_paywall"
+- tapOn:
+    id: "btn_paywall_close"
+- extendedWaitUntil:
+    visible:
+      id: "loupe_screen"
+    timeout: 6000
+- tapOn:
+    id: "btn_inspect_end_grain"
+- extendedWaitUntil:
+    visible:
+      id: "loupe_diagnosis_card"
+    timeout: 8000
+- swipe:
+    start: "10%, 70%"
+    end: "10%, 35%"
+- extendedWaitUntil:
+    visible:
+      id: "btn_diagnosis_monograph"
+    timeout: 6000
+- takeScreenshot: "btn_08_loupe_pro_diagnosis"
+- tapOn:
+    id: "btn_open_settings"
+- extendedWaitUntil:
+    visible:
+      id: "settings_sheet"
+    timeout: 6000
+- takeScreenshot: "btn_09_settings"

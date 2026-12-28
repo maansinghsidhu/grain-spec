@@ -39,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
+import com.northfield.grainspec.BuildConfig
 import com.northfield.grainspec.R
 import com.northfield.grainspec.data.billing.ProOfferUi
 import com.northfield.grainspec.data.billing.ProPlanId
@@ -62,65 +63,86 @@ fun ProPaywallSheet(
             modifier = Modifier
                 .semantics { testTagsAsResourceId = true }
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 10.dp)
                 .testTag("pro_paywall_sheet"),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             PaywallHeader(onDismiss = onDismiss)
+            PaywallScrollBody(
+                state = state,
+                onSelectPlan = onSelectPlan,
+                onRestorePurchases = onRestorePurchases,
+                onToggleProPreview = onToggleProPreview,
+            )
+        }
+    }
+}
 
-            PaywallFeatureBullet(stringResource(R.string.paywall_feat_ai))
-            PaywallFeatureBullet(stringResource(R.string.paywall_feat_pdf))
-            PaywallFeatureBullet(stringResource(R.string.paywall_feat_sync))
-            PaywallFeatureBullet(stringResource(R.string.paywall_feat_logs))
+@Composable
+private fun PaywallScrollBody(
+    state: GrainSpecUiState,
+    onSelectPlan: (ProPlanId) -> Unit,
+    onRestorePurchases: () -> Unit,
+    onToggleProPreview: (Boolean) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        PaywallFeatureBullet(stringResource(R.string.paywall_feat_ai))
+        PaywallFeatureBullet(stringResource(R.string.paywall_feat_pdf))
+        PaywallFeatureBullet(stringResource(R.string.paywall_feat_sync))
+        PaywallFeatureBullet(stringResource(R.string.paywall_feat_logs))
 
-            if (state.billing.pendingPurchaseActive) {
-                Surface(
-                    color = MaterialTheme.colorScheme.tertiaryContainer,
-                    shape = MaterialTheme.shapes.small,
-                ) {
-                    Text(
-                        text = stringResource(R.string.paywall_pending_notice),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(10.dp),
-                    )
-                }
-            }
-
-            state.billing.statusNotice?.let { notice ->
-                Text(
-                    text = notice,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-            }
-
-            state.billing.offers.forEach { offer ->
-                PlanOfferCard(
-                    offer = offer,
-                    onClick = { onSelectPlan(offer.plan) },
-                )
-            }
-
-            TextButton(
-                onClick = onRestorePurchases,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag("btn_restore_purchases"),
+        if (state.billing.pendingPurchaseActive) {
+            Surface(
+                color = MaterialTheme.colorScheme.tertiaryContainer,
+                shape = MaterialTheme.shapes.small,
             ) {
-                Text(stringResource(R.string.paywall_restore))
+                Text(
+                    text = stringResource(R.string.paywall_pending_notice),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(10.dp),
+                )
             }
+        }
 
+        state.billing.statusNotice?.let { notice ->
+            Text(
+                text = notice,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
+
+        state.billing.offers.forEach { offer ->
+            PlanOfferCard(
+                offer = offer,
+                onClick = { onSelectPlan(offer.plan) },
+            )
+        }
+
+        TextButton(
+            onClick = onRestorePurchases,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .testTag("btn_restore_purchases"),
+        ) {
+            Text(stringResource(R.string.paywall_restore))
+        }
+
+        if (BuildConfig.DEBUG) {
             HorizontalDivider()
-
             ProPreviewToggleRow(
                 checked = state.billing.isProPreview,
                 onCheckedChange = onToggleProPreview,
                 tag = "switch_paywall_pro_preview",
             )
-            Spacer(modifier = Modifier.height(16.dp))
         }
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 
@@ -139,7 +161,12 @@ private fun PaywallHeader(onDismiss: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
+        IconButton(
+            onClick = onDismiss,
+            modifier = Modifier
+                .size(48.dp)
+                .testTag("btn_paywall_close"),
+        ) {
             Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cd_close))
         }
     }
@@ -246,79 +273,127 @@ fun BenchSettingsSheet(
             modifier = Modifier
                 .semantics { testTagsAsResourceId = true }
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 10.dp)
                 .testTag("settings_sheet"),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium)
-                IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
+                Text(
+                    stringResource(R.string.settings_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .testTag("btn_settings_close"),
+                ) {
                     Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cd_close))
                 }
             }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.settings_dynamic_color), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        stringResource(R.string.settings_dynamic_color_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = state.preferences.dynamicColorEnabled,
-                    onCheckedChange = onToggleDynamicColor,
-                    modifier = Modifier.testTag("switch_dynamic_color"),
-                )
-            }
-
-            ProPreviewToggleRow(
-                checked = state.billing.isProPreview,
-                onCheckedChange = onToggleProPreview,
-                tag = "switch_settings_pro_preview",
-            )
-
-            Button(
-                onClick = onOpenPaywall,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag("btn_settings_open_paywall"),
-            ) {
-                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.size(6.dp))
-                Text(stringResource(R.string.settings_open_paywall))
-            }
-
-            HorizontalDivider()
-
-            CloudSyncCard(
+            SettingsScrollBody(
                 state = state,
+                onToggleDynamicColor = onToggleDynamicColor,
+                onToggleProPreview = onToggleProPreview,
+                onOpenPaywall = onOpenPaywall,
                 onSignInGoogle = onSignInGoogle,
                 onSignOutGoogle = onSignOutGoogle,
                 onSyncCloud = onSyncCloud,
-            )
-
-            Text(stringResource(R.string.settings_backup_title), style = MaterialTheme.typography.titleMedium)
-            SettingsPortabilityFooter(
                 onExportJson = onExportJson,
                 onImportJson = onImportJson,
                 onOpenLanguageSettings = onOpenLanguageSettings,
                 onOpenPrivacyPolicy = onOpenPrivacyPolicy,
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+}
+
+@Composable
+private fun SettingsScrollBody(
+    state: GrainSpecUiState,
+    onToggleDynamicColor: (Boolean) -> Unit,
+    onToggleProPreview: (Boolean) -> Unit,
+    onOpenPaywall: () -> Unit,
+    onSignInGoogle: () -> Unit,
+    onSignOutGoogle: () -> Unit,
+    onSyncCloud: () -> Unit,
+    onExportJson: () -> Unit,
+    onImportJson: () -> Unit,
+    onOpenLanguageSettings: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.settings_dynamic_color),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    stringResource(R.string.settings_dynamic_color_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = state.preferences.dynamicColorEnabled,
+                onCheckedChange = onToggleDynamicColor,
+                modifier = Modifier.testTag("switch_dynamic_color"),
+            )
+        }
+
+        if (BuildConfig.DEBUG) {
+            ProPreviewToggleRow(
+                checked = state.billing.isProPreview,
+                onCheckedChange = onToggleProPreview,
+                tag = "switch_settings_pro_preview",
+            )
+        }
+
+        Button(
+            onClick = onOpenPaywall,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .testTag("btn_settings_open_paywall"),
+        ) {
+            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.size(6.dp))
+            Text(stringResource(R.string.settings_open_paywall))
+        }
+
+        HorizontalDivider()
+
+        CloudSyncCard(
+            state = state,
+            onSignInGoogle = onSignInGoogle,
+            onSignOutGoogle = onSignOutGoogle,
+            onSyncCloud = onSyncCloud,
+        )
+
+        Text(stringResource(R.string.settings_backup_title), style = MaterialTheme.typography.titleMedium)
+        SettingsPortabilityFooter(
+            onExportJson = onExportJson,
+            onImportJson = onImportJson,
+            onOpenLanguageSettings = onOpenLanguageSettings,
+            onOpenPrivacyPolicy = onOpenPrivacyPolicy,
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 

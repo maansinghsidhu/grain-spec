@@ -1,0 +1,40 @@
+appId: com.northfield.grainspec
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "loupe_screen"
+    timeout: 12000
+- tapOn:
+    id: "nav_shoplog"
+- extendedWaitUntil:
+    visible:
+      id: "shoplog_screen"
+    timeout: 8000
+- tapOn:
+    id: "btn_add_lot"
+- extendedWaitUntil:
+    visible:
+      id: "add_lot_dialog"
+    timeout: 6000
+- tapOn:
+    id: "btn_confirm_save_lot"
+- extendedWaitUntil:
+    visible:
+      id: "lot_card_LOT-BW-09"
+    timeout: 6000
+- takeScreenshot: "btn_05_shoplog_lots"
+- tapOn:
+    id: "seg_tab_defects"
+- extendedWaitUntil:
+    visible:
+      id: "defect_card_end_check"
+    timeout: 6000
+- tapOn:
+    id: "defect_card_end_check"
+- extendedWaitUntil:
+    visible:
+      id: "defect_detail_sheet"
+    timeout: 6000
+- takeScreenshot: "btn_06_defect_triage"
