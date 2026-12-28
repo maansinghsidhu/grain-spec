@@ -1,0 +1,10 @@
+Alat identifikasi dan analisis kayu profesional untuk tukang kayu, perajin, dan peneliti.
+
+Fitur Utama:
+- Kaca Pembesar Makro 10x: Periksa pori-pori end-grain, jari-jari, dan tyloses dengan kamera dan senter.
+- Xylarium Botani: Database kayu mendalam dengan kekerasan Janka, densitas, dan rasio penyusutan.
+- Simulator Pergerakan EMC: Prediksi ekspansi, penyusutan, dan risiko pelengkungan berdasarkan kelembapan.
+- Gemini 2.5 Flash AI Diagnosis: Identifikasi spesies kayu secara otomatis dari foto.
+- Log Toko & Triage Cacat: Kelola inventaris lot kayu dan lacak cacat pengeringan.
+
+Unduh GrainSpec sekarang untuk pengerjaan kayu yang lebih presisi!

@@ -1,0 +1,1 @@
+Versión inicial 1.0.0 de GrainSpec: Lupa macro 10x, xilario offline de más de 85 especies, simulador interactivo de movimiento EMC, atlas de triage de defectos, registro de lotes CSV/JSON y opción Pro con IA Gemini 2.5 Flash y hojas de especificación PDF.

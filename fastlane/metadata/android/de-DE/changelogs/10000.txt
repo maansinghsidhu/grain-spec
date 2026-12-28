@@ -1,0 +1,1 @@
+Erste Version 1.0.0 von GrainSpec: 10x Makro-Lupe, 85+ Arten Offline-Xylarium, interaktiver EMC-Schwindungssimulator, Holzfehleratlas, CSV/JSON Stapelprotokoll und optionales Pro Studio mit Gemini 2.5 Flash KI & PDF-Spezifikationen.

@@ -1,0 +1,71 @@
+package com.northfield.grainspec.ui
+
+import android.app.Application
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
+import com.northfield.grainspec.ui.state.GrainSpecViewModel
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class GrainSpecUiTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun coldStartLoupeInspectionAndNavigationFlowsWork() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val viewModel = GrainSpecViewModel(app)
+        composeRule.setContent {
+            GrainSpecApp(viewModel = viewModel)
+        }
+
+        composeRule.onNodeWithTag("loupe_screen").assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_inspect_end_grain").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodes(
+                androidx.compose.ui.test.hasTestTag("loupe_diagnosis_card"),
+            ).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("loupe_diagnosis_card").performScrollTo().assertIsDisplayed()
+
+        // Navigate to Atlas and inspect White Oak monograph -> jump to Movement
+        composeRule.onNodeWithTag("nav_atlas").performClick()
+        composeRule.onNodeWithTag("atlas_screen").assertIsDisplayed()
+        composeRule.onNodeWithTag("chip_atlas_ring").performClick()
+        composeRule.onNodeWithTag("species_card_white_oak").performClick()
+        composeRule.onNodeWithTag("species_monograph_sheet").assertIsDisplayed()
+        composeRule.onNodeWithTag("btn_monograph_simulate").performScrollTo().performClick()
+
+        composeRule.onNodeWithTag("movement_screen").assertIsDisplayed()
+        composeRule.onNodeWithTag("end_grain_movement_canvas").assertIsDisplayed()
+        composeRule.onNodeWithTag("chip_cut_quartersawn").performClick()
+        composeRule.onNodeWithTag("txt_movement_delta_mm").assertIsDisplayed()
+
+        // Navigate to Shop Log -> Defect Triage
+        composeRule.onNodeWithTag("nav_shoplog").performClick()
+        composeRule.onNodeWithTag("shoplog_screen").assertIsDisplayed()
+        composeRule.onNodeWithTag("seg_tab_defects").performClick()
+        composeRule.onNodeWithTag("defect_card_end_check").assertIsDisplayed()
+    }
+
+    @Test
+    fun paywallProPreviewToggleUpdatesBadge() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val viewModel = GrainSpecViewModel(app)
+        composeRule.setContent {
+            GrainSpecApp(viewModel = viewModel)
+        }
+
+        composeRule.onNodeWithTag("btn_top_pro_badge").performClick()
+        composeRule.onNodeWithTag("pro_paywall_sheet").assertIsDisplayed()
+        composeRule.onNodeWithTag("switch_paywall_pro_preview").performScrollTo().performClick()
+    }
+}

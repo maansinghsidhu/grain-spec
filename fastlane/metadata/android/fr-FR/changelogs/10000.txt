@@ -1,0 +1,1 @@
+Version initiale 1.0.0 de GrainSpec : Loupe macro 10x, xylarium hors-ligne de plus de 85 espèces, simulateur interactif de mouvement EMC, atlas de triage des défauts, journal des lots CSV/JSON et option Pro avec IA Gemini 2.5 Flash et fiches PDF.

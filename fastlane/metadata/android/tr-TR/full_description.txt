@@ -1,0 +1,19 @@
+GrainSpec; mobilyacılar, lütiyeler ve ahşap ustaları için çevrimdışı ahşap tanımlayıcı, botanik xylarium ve nem hareketi simülatörüdür.
+
+Atölyenizde sert ve yumuşak ağaçları harici makro lensler, reklamlar veya zorunlu hesap duvarları olmadan hemen tanıyın.
+
+ÜCRETSİZ ÖZELLİKLER (%100 ÇEVRİMDIŞI VE REKLAMSIZ)
+• 85+ Tür Botanik Xylarium & Makro Anahtar: Keresteleri gözenek yapısına, öz ışınlarına, menşesine ve öz odun rengine göre filtreleyin.
+• 10x CameraX Makro Büyüteç: Milimetrik cetvel retikülü ve Android Paylaş Hedefi ile dijital yakınlaştırma.
+• İnteraktif EMC Nem Simülatörü: Atölye ve ortam nemini kaydırarak teğet, radyal ve rift genleşmesini milimetre cinsinden hesaplayın.
+• Janka & Yoğunluk Karşılaştırıcısı: Sertlik (lbf) ve kararlılık oranlarını yan yana kıyaslayın.
+• Ahşap Kusur Trijaj Atlası: Çatlak, küf, dönüklük ve kurt delikleri için kök neden ve kurutma protokolleri.
+• Kereste Lot Günlüğü ve CSV/JSON yedekleme.
+
+GRAINSPEC PRO STUDIO
+• Gemini 2.5 Flash yapay zeka ile enine/boyuna fotoğraf tanıma, benzer tür ve toksin uyarıları.
+• Müşteriye sunulmaya hazır Ahşap Şartnamesi ve Kusur Denetim PDF raporları.
+• Google Sign-In ve Cloud Firestore ile çoklu cihaz bulut yedeklemesi.
+
+GİZLİLİK GÜVENCESİ
+Sıfır reklam ve sıfır zorunlu giriş. Xylarium, büyüteç, EMC hesaplayıcı ve lot defteri tamamen çevrimdışı çalışır.

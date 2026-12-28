@@ -1,0 +1,1 @@
+Rilis perdana v1.0.0: Kaca pembesar makro 10x, atlas kayu botani, simulator EMC, dan AI diagnosis Gemini 2.5 Flash.

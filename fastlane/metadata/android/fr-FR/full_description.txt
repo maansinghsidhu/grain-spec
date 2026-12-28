@@ -1,0 +1,19 @@
+GrainSpec est l’identifiant de bois hors-ligne, xylarium botanique et laboratoire d’humidité pour ébénistes, luthiers et charpentiers.
+
+Identifiez les bois durs et résineux en atelier sans accessoires macro externes, publicités ni connexions obligatoires.
+
+FONCTIONNALITÉS GRATUITES (100% HORS-LIGNE ET SANS PUBS)
+• Xylarium botanique de plus de 85 espèces et clé macro : Filtrez les bois selon la porosité, les rayons médullaires, l’origine et le cœur.
+• Loupe macro 10x CameraX : Grossissement numérique avec échelle millimétrique et cible de partage Android.
+• Simulateur interactif de mouvement EMC : Prévisualisez l’expansion tangentielle, radiale et sur quartier en réglant l’humidité d’atelier et ambiante.
+• Comparateur Janka et densité : Comparez la dureté (lbf) et la stabilité T/R côte à côte.
+• Atlas de triage des défauts : Identifiez causes, rendement et protocoles de séchage.
+• Journal des lots de bois et export CSV sécurisé.
+
+GRAINSPEC PRO STUDIO
+• ID photo bois de bout/face par IA Gemini 2.5 Flash et alertes de toxicité.
+• Fiches PDF de spécification de bois prêtes pour clients.
+• Sauvegarde cloud avec Google Sign-In et Cloud Firestore.
+
+CONFIDENTIALITÉ
+Aucune publicité ni traqueur. Le xylarium, la loupe et le calculateur EMC fonctionnent hors-ligne.

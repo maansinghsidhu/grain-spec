@@ -1,0 +1,19 @@
+GrainSpec es el identificador de madera offline, xilario botánico y laboratorio de movimiento por humedad para ebanistas, luthiers y carpinteros.
+
+Identifique maderas duras y blandas en el taller sin lupas externas, anuncios ni registros obligatorios.
+
+FUNCIONES GRATUITAS (100% OFFLINE Y SIN ANUNCIOS)
+• Xilario botánico de más de 85 especies y clave macro: Filtre maderas por porosidad, radios medulares, origen y color.
+• Lupa macro 10x con CameraX: Ampliación digital con escala milimétrica y objetivo compartido de Android.
+• Simulador interactivo de movimiento EMC: Prevea la expansión tangencial, radial y rift al ajustar la humedad del taller y ambiente.
+• Comparador Janka y densidad: Compare dureza (lbf) y estabilidad T/R lado a lado.
+• Atlas de triage de defectos: Identifique causas raíz, rendimiento y protocolos de secado.
+• Registro de lotes de madera y exportación CSV segura.
+
+GRAINSPEC PRO STUDIO
+• Identificación de fotos de contra y cara con IA Gemini 2.5 Flash y advertencias de toxicidad.
+• Hojas PDF de especificación de madera para clientes.
+• Respaldo en la nube con Google Sign-In y Cloud Firestore.
+
+PRIVACIDAD
+Sin anuncios ni rastreadores. Las funciones principales operan 100% offline.

@@ -1,0 +1,19 @@
+GrainSpec ist das Offline-Holzbestimmungstool, botanische Xylarium und Feuchtigkeits-Schwindungslabor für Tischler, Holzbildhauer, Instrumentenbauer und Zimmerleute.
+
+Identifizieren Sie Laubhölzer und Nadelhölzer in der Werkstatt ohne externe Makro-Clips, Werbung oder Zwangsanmeldung.
+
+KOSTENLOSE FUNKTIONEN (100% OFFLINE & WERBEFREI)
+• Botanisches Xylarium mit über 85 Arten & Makroschlüssel: Filtern Sie Hölzer nach Porosität, Markstrahlen, Herkunft und Kernholz.
+• 10x CameraX Makro-Lupe: Digitale Vergrößerung mit Millimeter-Skala und Android-Teilziel.
+• Interaktiver EMC-Schwindungssimulator: Berechnen Sie tangentiale, radiale und Riftschnitt-Ausdehnung durch Einstellen von Werkstatt- und Umgebungsfeuchte.
+• Janka- & Rohdichte-Vergleich: Vergleichen Sie Härte (lbf) und Stabilität nebeneinander.
+• Holzfehler-Triageatlas: Ursachen, Ertrag und Trocknungsprotokolle auf einen Blick.
+• Holzstapel-Protokoll & sicherer CSV-Export.
+
+GRAINSPEC PRO STUDIO
+• Gemini 2.5 Flash KI Stirnholz- & Oberflächenfotoerkennung mit Toxin-Warnungen.
+• Kundenfertige Holzspezifikations-PDFs.
+• Cloud-Backup via Google Sign-In & Cloud Firestore.
+
+DATENSCHUTZ
+Keine Werbung, keine Tracker. Der Kern und die Werkzeuge arbeiten komplett offline.
