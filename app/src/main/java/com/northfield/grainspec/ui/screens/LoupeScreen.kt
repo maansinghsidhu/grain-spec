@@ -82,7 +82,39 @@ import com.northfield.grainspec.ui.components.LoupeReticleOverlay
 import com.northfield.grainspec.ui.state.GrainSpecUiState
 import com.northfield.grainspec.ui.theme.TabularMetricStyle
 
-@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun rememberCameraPermissionState(): Pair<Boolean, () -> Unit> {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var hasCameraPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED,
+        )
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasCameraPermission = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.CAMERA,
+                ) == PackageManager.PERMISSION_GRANTED
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        hasCameraPermission = granted
+    }
+
+    return hasCameraPermission to { launcher.launch(Manifest.permission.CAMERA) }
+}
+
 @Composable
 fun LoupeScreen(
     state: GrainSpecUiState,
@@ -98,34 +130,9 @@ fun LoupeScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
     val haptics = LocalHapticFeedback.current
-    var hasCameraPermission by remember {
-        mutableStateOf(
-            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-                PackageManager.PERMISSION_GRANTED,
-        )
-    }
+    val (hasCameraPermission, requestCameraPermission) = rememberCameraPermissionState()
     var selectedSampleSpeciesId by rememberSaveable { mutableStateOf(state.movement.selectedSpecies.id) }
-
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                hasCameraPermission = ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.CAMERA,
-                ) == PackageManager.PERMISSION_GRANTED
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    val cameraPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        hasCameraPermission = granted
-    }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -149,10 +156,7 @@ fun LoupeScreen(
             .testTag("loupe_screen"),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(
-            text = stringResource(R.string.loupe_title),
-            style = MaterialTheme.typography.headlineMedium,
-        )
+        Text(text = stringResource(R.string.loupe_title), style = MaterialTheme.typography.headlineMedium)
         Text(
             text = stringResource(R.string.loupe_subtitle),
             style = MaterialTheme.typography.bodyMedium,
@@ -164,7 +168,7 @@ fun LoupeScreen(
             zoomRatio = state.loupe.zoomRatio,
             torchEnabled = state.loupe.torchEnabled,
             activePhotoLabel = state.loupe.activePhotoLabel,
-            onRequestPermission = { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) },
+            onRequestPermission = requestCameraPermission,
             onToggleTorch = onToggleTorch,
         )
 

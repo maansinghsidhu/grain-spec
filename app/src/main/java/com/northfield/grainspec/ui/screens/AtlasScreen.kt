@@ -412,45 +412,52 @@ private fun SpeciesMonographSheet(
             )
 
             HorizontalDivider()
-
-            Text(stringResource(R.string.monograph_macro_section), style = MaterialTheme.typography.titleMedium)
-            Text(species.macroSummary, style = MaterialTheme.typography.bodyLarge)
-
-            Text(stringResource(R.string.monograph_safety_section), style = MaterialTheme.typography.titleMedium)
-            Text(
-                "${species.sensitizerLevel.name}: ${species.sensitizerNotes}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (species.sensitizerLevel == SensitizerLevel.NONE) {
-                    MaterialTheme.colorScheme.onSurface
-                } else {
-                    MaterialTheme.colorScheme.error
-                },
-            )
-
-            Text(stringResource(R.string.monograph_workability_section), style = MaterialTheme.typography.titleMedium)
-            Text(species.workabilityNotes, style = MaterialTheme.typography.bodyMedium)
-
-            val lookalikes = species.lookalikeIds.mapNotNull { XylariumCatalog.findById(it) }
-            if (lookalikes.isNotEmpty()) {
-                Text(
-                    stringResource(R.string.monograph_lookalikes_section),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    lookalikes.forEach { other ->
-                        FilterChip(
-                            selected = false,
-                            onClick = { onSelectLookalike(other) },
-                            label = { Text(other.commonName) },
-                        )
-                    }
-                }
-            }
-
+            MonographDetailsBody(species = species, onSelectLookalike = onSelectLookalike)
             Spacer(modifier = Modifier.height(18.dp))
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MonographDetailsBody(
+    species: WoodSpecies,
+    onSelectLookalike: (WoodSpecies) -> Unit,
+) {
+    Text(stringResource(R.string.monograph_macro_section), style = MaterialTheme.typography.titleMedium)
+    Text(species.macroSummary, style = MaterialTheme.typography.bodyLarge)
+
+    Text(stringResource(R.string.monograph_safety_section), style = MaterialTheme.typography.titleMedium)
+    Text(
+        "${species.sensitizerLevel.name}: ${species.sensitizerNotes}",
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (species.sensitizerLevel == SensitizerLevel.NONE) {
+            MaterialTheme.colorScheme.onSurface
+        } else {
+            MaterialTheme.colorScheme.error
+        },
+    )
+
+    Text(stringResource(R.string.monograph_workability_section), style = MaterialTheme.typography.titleMedium)
+    Text(species.workabilityNotes, style = MaterialTheme.typography.bodyMedium)
+
+    val lookalikes = species.lookalikeIds.mapNotNull { XylariumCatalog.findById(it) }
+    if (lookalikes.isNotEmpty()) {
+        Text(
+            stringResource(R.string.monograph_lookalikes_section),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            lookalikes.forEach { other ->
+                FilterChip(
+                    selected = false,
+                    onClick = { onSelectLookalike(other) },
+                    label = { Text(other.commonName) },
+                )
+            }
         }
     }
 }
