@@ -73,8 +73,9 @@ class PlayBillingRepository(
 
     fun connectAndQuery() {
         if (billingClient.isReady) {
-            queryProductsByType(BillingClient.ProductType.SUBS)
-            queryProductsByType(BillingClient.ProductType.INAPP)
+            queryCatalogProducts(billingClient, productDetailsMap) { offers ->
+                _state.update { it.copy(offers = offers) }
+            }
             refreshPurchases(userTriggered = false)
             return
         }
@@ -84,8 +85,9 @@ class PlayBillingRepository(
                     val ready = result.responseCode == BillingClient.BillingResponseCode.OK
                     _state.update { it.copy(isStoreConnected = ready) }
                     if (ready) {
-                        queryProductsByType(BillingClient.ProductType.SUBS)
-                        queryProductsByType(BillingClient.ProductType.INAPP)
+                        queryCatalogProducts(billingClient, productDetailsMap) { offers ->
+                            _state.update { it.copy(offers = offers) }
+                        }
                         refreshPurchases(userTriggered = false)
                     }
                 }
@@ -110,7 +112,7 @@ class PlayBillingRepository(
         scope.launch { onSyncProPreviewPref(enabled) }
     }
 
-    fun syncInitialPreviewFlag(enabled: Boolean) {
+    fun applyCachedPreviewFlag(enabled: Boolean) {
         _state.update { it.copy(isProPreview = enabled) }
     }
 
@@ -154,7 +156,11 @@ class PlayBillingRepository(
     override fun onPurchasesUpdated(result: BillingResult, purchases: MutableList<Purchase>?) {
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
-                val (hasPurchased, hasPending) = evaluateAndAcknowledge(purchases.orEmpty())
+                val (hasPurchased, hasPending) = evaluateAndAcknowledge(
+                    billingClient,
+                    purchases.orEmpty(),
+                    validProductIds,
+                )
                 _state.update {
                     it.copy(
                         isProPurchased = hasPurchased || it.isProPurchased,
@@ -182,45 +188,13 @@ class PlayBillingRepository(
         }
     }
 
-    private fun queryProductsByType(productType: String) {
-        val ids = ProPlanId.entries
-            .filter {
-                (productType == BillingClient.ProductType.SUBS && it.isSubscription) ||
-                    (productType == BillingClient.ProductType.INAPP && !it.isSubscription)
-            }
-            .map {
-                QueryProductDetailsParams.Product.newBuilder()
-                    .setProductId(it.productId)
-                    .setProductType(productType)
-                    .build()
-            }
-        if (ids.isEmpty()) return
-
-        val params = QueryProductDetailsParams.newBuilder().setProductList(ids).build()
-        billingClient.queryProductDetailsAsync(params) { result, queryResult ->
-            if (result.responseCode != BillingClient.BillingResponseCode.OK) return@queryProductDetailsAsync
-            queryResult.productDetailsList.forEach { productDetailsMap[it.productId] = it }
-            val updatedOffers = ProPlanId.entries.map { plan ->
-                val details = productDetailsMap[plan.productId]
-                val livePrice = if (plan.isSubscription) {
-                    details?.subscriptionOfferDetails?.firstOrNull()
-                        ?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice
-                } else {
-                    details?.oneTimePurchaseOfferDetails?.formattedPrice
-                }
-                ProOfferUi(plan, livePrice ?: plan.fallbackPrice, details != null)
-            }
-            _state.update { it.copy(offers = updatedOffers) }
-        }
-    }
-
     private fun refreshPurchases(userTriggered: Boolean) {
         var foundPurchased = false
         var foundPending = false
         var completedCalls = 0
         val onQueryDone: (BillingResult, List<Purchase>) -> Unit = { result, purchases ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                val evaluation = evaluateAndAcknowledge(purchases)
+                val evaluation = evaluateAndAcknowledge(billingClient, purchases, validProductIds)
                 foundPurchased = foundPurchased || evaluation.first
                 foundPending = foundPending || evaluation.second
             }
@@ -247,30 +221,73 @@ class PlayBillingRepository(
         billingClient.queryPurchasesAsync(inAppParams, onQueryDone)
     }
 
-    private fun evaluateAndAcknowledge(purchases: List<Purchase>): Pair<Boolean, Boolean> {
-        var purchased = false
-        var pending = false
-        for (purchase in purchases) {
-            if (purchase.products.none { it in validProductIds }) continue
-            if (purchase.purchaseState == Purchase.PurchaseState.PENDING) {
-                pending = true
-                continue
-            }
-            if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED) continue
-            purchased = true
-            if (!purchase.isAcknowledged) {
-                val ack = AcknowledgePurchaseParams.newBuilder()
-                    .setPurchaseToken(purchase.purchaseToken)
-                    .build()
-                billingClient.acknowledgePurchase(ack) { }
-            }
-        }
-        return purchased to pending
-    }
-
     fun release() {
         if (billingClient.isReady) {
             billingClient.endConnection()
         }
     }
+}
+
+private fun queryCatalogProducts(
+    billingClient: BillingClient,
+    productDetailsMap: MutableMap<String, ProductDetails>,
+    onOffersUpdated: (List<ProOfferUi>) -> Unit,
+) {
+    listOf(BillingClient.ProductType.SUBS, BillingClient.ProductType.INAPP).forEach { productType ->
+        val ids = ProPlanId.entries
+            .filter {
+                (productType == BillingClient.ProductType.SUBS && it.isSubscription) ||
+                    (productType == BillingClient.ProductType.INAPP && !it.isSubscription)
+            }
+            .map {
+                QueryProductDetailsParams.Product.newBuilder()
+                    .setProductId(it.productId)
+                    .setProductType(productType)
+                    .build()
+            }
+        if (ids.isNotEmpty()) {
+            val params = QueryProductDetailsParams.newBuilder().setProductList(ids).build()
+            billingClient.queryProductDetailsAsync(params) { result, queryResult ->
+                if (result.responseCode != BillingClient.BillingResponseCode.OK) return@queryProductDetailsAsync
+                queryResult.productDetailsList.forEach { productDetailsMap[it.productId] = it }
+                val updatedOffers = ProPlanId.entries.map { plan ->
+                    val details = productDetailsMap[plan.productId]
+                    val livePrice = if (plan.isSubscription) {
+                        details?.subscriptionOfferDetails?.firstOrNull()
+                            ?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice
+                    } else {
+                        details?.oneTimePurchaseOfferDetails?.formattedPrice
+                    }
+                    ProOfferUi(plan, livePrice ?: plan.fallbackPrice, details != null)
+                }
+                onOffersUpdated(updatedOffers)
+            }
+        }
+    }
+}
+
+private fun evaluateAndAcknowledge(
+    billingClient: BillingClient,
+    purchases: List<Purchase>,
+    validProductIds: Set<String>,
+): Pair<Boolean, Boolean> {
+    var purchased = false
+    var pending = false
+    purchases
+        .filter { purchase -> purchase.products.any { it in validProductIds } }
+        .forEach { purchase ->
+            when (purchase.purchaseState) {
+                Purchase.PurchaseState.PENDING -> pending = true
+                Purchase.PurchaseState.PURCHASED -> {
+                    purchased = true
+                    if (!purchase.isAcknowledged) {
+                        val ack = AcknowledgePurchaseParams.newBuilder()
+                            .setPurchaseToken(purchase.purchaseToken)
+                            .build()
+                        billingClient.acknowledgePurchase(ack) { }
+                    }
+                }
+            }
+        }
+    return purchased to pending
 }

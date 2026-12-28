@@ -158,7 +158,7 @@ class GrainSpecViewModel(application: Application) : AndroidViewModel(applicatio
         cloudRepo.refreshAuthState()
         viewModelScope.launch {
             val snapshot = prefsRepo.getSnapshot()
-            billingRepo.syncInitialPreviewFlag(snapshot.proPreviewEnabled)
+            billingRepo.applyCachedPreviewFlag(snapshot.proPreviewEnabled)
             val fav = XylariumCatalog.findById(snapshot.favoriteSpeciesId)
                 ?: XylariumCatalog.allSpecies.first()
             _localState.update { state ->

@@ -36,6 +36,13 @@ private data class EndGrainBoardColors(
     val tylosesHighlight: Color,
 )
 
+private data class BoardGeometry(
+    val newLeft: Float,
+    val newW: Float,
+    val top: Float,
+    val baseH: Float,
+)
+
 private data class PoreRingSpec(
     val anatomy: PoreAnatomy,
     val tyloses: TylosesPresence,
@@ -158,20 +165,14 @@ private fun DrawScope.drawEndGrainBoard(
 
     drawRaysAndCaliper(
         rayVisibility = rayVisibility,
-        newLeft = newLeft,
-        newW = newW,
-        top = top,
-        baseH = baseH,
+        geometry = BoardGeometry(newLeft, newW, top, baseH),
         colors = colors,
     )
 }
 
 private fun DrawScope.drawRaysAndCaliper(
     rayVisibility: RayVisibility,
-    newLeft: Float,
-    newW: Float,
-    top: Float,
-    baseH: Float,
+    geometry: BoardGeometry,
     colors: EndGrainBoardColors,
 ) {
     val rayCount = 9
@@ -181,24 +182,24 @@ private fun DrawScope.drawRaysAndCaliper(
         RayVisibility.FINE_BARELY_VISIBLE -> 1.0f
     }
     for (i in 1..rayCount) {
-        val rx = newLeft + (newW / (rayCount + 1)) * i
+        val rx = geometry.newLeft + (geometry.newW / (rayCount + 1)) * i
         drawLine(
             color = colors.inkColor.copy(alpha = 0.25f),
-            start = Offset(rx, top + 6f),
-            end = Offset(rx, top + baseH - 6f),
+            start = Offset(rx, geometry.top + 6f),
+            end = Offset(rx, geometry.top + geometry.baseH - 6f),
             strokeWidth = rayStroke,
         )
     }
 
-    val arrowY = top + baseH + 18f
+    val arrowY = geometry.top + geometry.baseH + 18f
     drawLine(
         color = colors.caliperAccent,
-        start = Offset(newLeft, arrowY),
-        end = Offset(newLeft + newW, arrowY),
+        start = Offset(geometry.newLeft, arrowY),
+        end = Offset(geometry.newLeft + geometry.newW, arrowY),
         strokeWidth = 3f,
     )
-    drawCircle(color = colors.caliperAccent, radius = 5f, center = Offset(newLeft, arrowY))
-    drawCircle(color = colors.caliperAccent, radius = 5f, center = Offset(newLeft + newW, arrowY))
+    drawCircle(color = colors.caliperAccent, radius = 5f, center = Offset(geometry.newLeft, arrowY))
+    drawCircle(color = colors.caliperAccent, radius = 5f, center = Offset(geometry.newLeft + geometry.newW, arrowY))
 }
 
 private fun DrawScope.drawPoresForRing(spec: PoreRingSpec) {
