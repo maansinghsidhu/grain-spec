@@ -8,9 +8,7 @@ import com.northfield.grainspec.domain.model.SensitizerLevel
 import com.northfield.grainspec.domain.model.TylosesPresence
 import com.northfield.grainspec.domain.model.WoodSpecies
 
-@Suppress("LongMethod")
-internal object XylariumExoticCatalog {
-    val species: List<WoodSpecies> = listOf(
+internal val exoticXylariumSpecies: List<WoodSpecies> = listOf(
         WoodSpecies(
             id = "genuine_mahogany",
             commonName = "Genuine Honduran Mahogany",
@@ -270,7 +268,8 @@ internal object XylariumExoticCatalog {
             heartwoodColorHex = 0xFF9E3A1E,
             silicaContent = false,
             sensitizerLevel = SensitizerLevel.TOXIC_SILICA,
-            sensitizerNotes = "SEVERE ALLERGEN (quinone sensitizer)! Full respirator, barrier gloves & long sleeves mandatory.",
+            sensitizerNotes = "SEVERE ALLERGEN (quinone sensitizer)! Full respirator, barrier gloves & " +
+                "long sleeves mandatory.",
             macroSummary = "Sinks in water (SG 1.10); medium pores in banded parenchyma; fiery black-orange grain.",
             workabilityNotes = "Wipe glue surfaces thoroughly with acetone immediately before clamping.",
             lookalikeIds = listOf("east_indian_rosewood", "bocote", "kingwood"),
@@ -402,7 +401,8 @@ internal object XylariumExoticCatalog {
             heartwoodColorHex = 0xFF56432B,
             silicaContent = false,
             sensitizerLevel = SensitizerLevel.SENSITIZER,
-            sensitizerNotes = "Lapachol dust (yellowish powder in pores) causes severe contact dermatitis & respiratory wheezing.",
+            sensitizerNotes = "Lapachol dust in pores causes severe contact dermatitis & " +
+                "respiratory wheezing.",
             macroSummary = "Small pores packed with bright yellow-green lapachol powder; sinks in water.",
             workabilityNotes = "Extreme fire/rot durability; pre-drill all screws and use carbide blades.",
             lookalikeIds = listOf("cumaru", "greenheart", "massaranduba"),
@@ -514,7 +514,8 @@ internal object XylariumExoticCatalog {
             sensitizerLevel = SensitizerLevel.SENSITIZER,
             sensitizerNotes = "Coal-black dust causes skin/eye irritation and black nasal mucus; CITES regulated.",
             macroSummary = "Jet-black end-grain with faint charcoal streaks and tiny sparse radial pores.",
-            workabilityNotes = "High shrinkage—acclimate fingerboard blanks slowly; scrapes and polishes like obsidian.",
+            workabilityNotes = "High shrinkage; acclimate blanks slowly; scrapes and polishes " +
+                "like obsidian.",
             lookalikeIds = listOf("macassar_ebony", "african_blackwood", "wenge"),
         ),
         WoodSpecies(
@@ -622,7 +623,8 @@ internal object XylariumExoticCatalog {
             heartwoodColorHex = 0xFF9F7A42,
             silicaContent = true,
             sensitizerLevel = SensitizerLevel.SENSITIZER,
-            sensitizerNotes = "Chlorophorin dust is a strong allergen; occasional stone-hard calcium carbonate inclusions!",
+            sensitizerNotes = "Chlorophorin dust is a strong allergen; occasional hard calcium " +
+                "carbonate inclusions.",
             macroSummary = "Large pores with wavy zigzag confluent parenchyma; lacks teak's ring-porous rings.",
             workabilityNotes = "Durable teak alternative; watch for mineral pockets that chip planer knives.",
             lookalikeIds = listOf("teak", "afrormosia", "merbau"),
@@ -821,7 +823,8 @@ internal object XylariumExoticCatalog {
             silicaContent = false,
             sensitizerLevel = SensitizerLevel.NONE,
             sensitizerNotes = "Non-toxic; high ignition point and ultralight surfboard/tansu wood.",
-            macroSummary = "Ultralight ring-porous wood with conspicuous aliform parenchyma halos around latewood pores.",
+            macroSummary = "Ultralight ring-porous wood with conspicuous aliform parenchyma halos " +
+                "around latewood pores.",
             workabilityNotes = "Minimal shrinkage (4.0%/2.2%); razor-sharp chisels prevent fiber compression.",
             lookalikeIds = listOf("balsa", "basswood", "catalpa"),
         ),
@@ -996,7 +999,8 @@ internal object XylariumExoticCatalog {
             heartwoodColorHex = 0xFF7B3E28,
             silicaContent = false,
             sensitizerLevel = SensitizerLevel.TOXIC_SILICA,
-            sensitizerNotes = "Urushiol-related sap in fresh bark/sapwood causes severe poison-ivy-like rash; seasoned heartwood dust still irritating.",
+            sensitizerNotes = "Urushiol-related sap causes severe rash; seasoned heartwood dust " +
+                "is still irritating.",
             macroSummary = "Small-medium pores plugged with tyloses; burnt-orange and espresso streaks.",
             workabilityNotes = "Takes dramatic high polish; great sustainable Dalbergia alternative.",
             lookalikeIds = listOf("cocobolo", "bocote", "goncalo_alves"),
@@ -1194,7 +1198,8 @@ internal object XylariumExoticCatalog {
             heartwoodColorHex = 0xFF6B6A38,
             silicaContent = false,
             sensitizerLevel = SensitizerLevel.TOXIC_SILICA,
-            sensitizerNotes = "Alkaloid splinters cause painful swelling & heart/respiratory irritation! Gloves mandatory.",
+            sensitizerNotes = "Alkaloid splinters cause painful swelling & irritation; " +
+                "gloves mandatory.",
             macroSummary = "Small uniform pores packed with tyloses; olive-green to dark khaki.",
             workabilityNotes = "Marine piling and fly-rod tip legend; pre-drill everything.",
             lookalikeIds = listOf("ipe", "lignum_vitae", "cumaru"),
@@ -1307,7 +1312,6 @@ internal object XylariumExoticCatalog {
             sensitizerNotes = "Sustainable carving substitute for true European boxwood.",
             macroSummary = "Tiny diffuse pores barely visible under 10x loupe; smooth creamy yellow.",
             workabilityNotes = "Crisp inlay, chess pieces, and fine plane-making details.",
-            lookalikeIds = listOf("boxwood", "persimmon", "american_holly"),
-        ),
-    )
-}
+        lookalikeIds = listOf("boxwood", "persimmon", "american_holly"),
+    ),
+)

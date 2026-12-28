@@ -87,6 +87,18 @@ data class MovementUiState(
         get() = MoistureMovementCalculator.compareSpecies(selectedSpecies, compareSpecies)
 }
 
+data class LumberLotDraft(
+    val lotCode: String,
+    val species: WoodSpecies,
+    val boardFeet: Double,
+    val moisturePct: Double,
+    val widthMm: Double,
+    val thicknessMm: Double = 25.4,
+    val kilnStatus: String = "Kiln Dried",
+    val defectTag: String,
+    val notes: String,
+)
+
 data class GrainSpecUiState(
     val activeWorkspace: GrainWorkspace = GrainWorkspace.LOUPE,
     val loupe: LoupeUiState = LoupeUiState(),
@@ -391,39 +403,30 @@ class GrainSpecViewModel(application: Application) : AndroidViewModel(applicatio
         _localState.update { it.copy(selectedDefect = guide) }
     }
 
-    fun saveLumberLot(
-        lotCode: String,
-        species: WoodSpecies,
-        boardFeet: Double,
-        moisturePct: Double,
-        widthMm: Double,
-        thicknessMm: Double,
-        kilnStatus: String,
-        defectTag: String,
-        notes: String,
-    ) {
-        val cleanCode = lotCode.trim().ifBlank { "LOT-${System.currentTimeMillis() % 10000}" }
+    fun saveLumberLot(draft: LumberLotDraft) {
+        val cleanCode = draft.lotCode.trim().take(48).ifBlank { "LOT-${System.currentTimeMillis() % 10000}" }
+        val safeMc = draft.moisturePct.coerceIn(3.0, 80.0)
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
                 val id = dao.upsertLot(
                     LumberLotEntity(
                         lotCode = cleanCode,
-                        speciesId = species.id,
-                        speciesName = species.commonName,
-                        boardFeet = boardFeet.coerceAtLeast(0.5),
-                        moisturePct = moisturePct.coerceIn(3.0, 80.0),
-                        thicknessMm = thicknessMm.coerceIn(3.0, 250.0),
-                        widthMm = widthMm.coerceIn(10.0, 1500.0),
-                        defectTag = defectTag,
-                        kilnStatus = kilnStatus,
-                        notes = notes.trim(),
+                        speciesId = draft.species.id,
+                        speciesName = draft.species.commonName,
+                        boardFeet = draft.boardFeet.coerceAtLeast(0.5),
+                        moisturePct = safeMc,
+                        thicknessMm = draft.thicknessMm.coerceIn(3.0, 250.0),
+                        widthMm = draft.widthMm.coerceIn(10.0, 1500.0),
+                        defectTag = draft.defectTag.take(48),
+                        kilnStatus = draft.kilnStatus.take(48),
+                        notes = draft.notes.trim().take(300),
                         updatedAtEpochMs = System.currentTimeMillis(),
                     ),
                 )
                 dao.insertReading(
                     MoistureReadingEntity(
                         lotId = id,
-                        moisturePct = moisturePct.coerceIn(3.0, 80.0),
+                        moisturePct = safeMc,
                         ambientRhPct = 45,
                         note = "Logged lot reading",
                         recordedAtEpochMs = System.currentTimeMillis(),

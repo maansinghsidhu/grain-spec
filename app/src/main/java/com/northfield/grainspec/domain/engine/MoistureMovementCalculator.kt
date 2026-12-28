@@ -74,24 +74,7 @@ object MoistureMovementCalculator {
         val coeffPerPctEmc = (activeShrinkage / 100.0) / FIBER_SATURATION_POINT_PCT
         val deltaWidthMm = safeWidth * coeffPerPctEmc * deltaEmc
         val deltaWidthInches = deltaWidthMm / MM_PER_INCH
-
-        val safeRadial = species.radialShrinkagePct.coerceAtLeast(0.5)
-        val trRatio = species.tangentialShrinkagePct / safeRadial
-
-        val stability = when {
-            trRatio <= 1.55 && species.tangentialShrinkagePct <= 6.5 -> StabilityRating.EXCELLENT
-            trRatio <= 2.0 && species.tangentialShrinkagePct <= 9.0 -> StabilityRating.MODERATE
-            else -> StabilityRating.HIGH_MOVEMENT
-        }
-
-        val absDelta = abs(deltaWidthMm)
-        val cuppingRisk = when {
-            grainCut == GrainCut.QUARTERSAVN_RADIAL && absDelta < 1.5 -> CuppingRisk.LOW
-            trRatio > 2.0 && absDelta >= 1.5 -> CuppingRisk.ELEVATED
-            absDelta >= 2.5 -> CuppingRisk.ELEVATED
-            absDelta >= 0.9 -> CuppingRisk.MODERATE
-            else -> CuppingRisk.LOW
-        }
+        val trRatio = species.tangentialShrinkagePct / species.radialShrinkagePct.coerceAtLeast(0.5)
 
         return MovementCalculationResult(
             species = species,
@@ -104,9 +87,23 @@ object MoistureMovementCalculator {
             deltaWidthMm = deltaWidthMm,
             deltaWidthInches = deltaWidthInches,
             trRatio = trRatio,
-            stabilityRating = stability,
-            cuppingRisk = cuppingRisk,
+            stabilityRating = classifyStability(trRatio, species.tangentialShrinkagePct),
+            cuppingRisk = classifyCuppingRisk(grainCut, trRatio, abs(deltaWidthMm)),
         )
+    }
+
+    private fun classifyStability(trRatio: Double, tangentialPct: Double): StabilityRating = when {
+        trRatio <= 1.55 && tangentialPct <= 6.5 -> StabilityRating.EXCELLENT
+        trRatio <= 2.0 && tangentialPct <= 9.0 -> StabilityRating.MODERATE
+        else -> StabilityRating.HIGH_MOVEMENT
+    }
+
+    private fun classifyCuppingRisk(grainCut: GrainCut, trRatio: Double, absDeltaMm: Double): CuppingRisk = when {
+        grainCut == GrainCut.QUARTERSAVN_RADIAL && absDeltaMm < 1.5 -> CuppingRisk.LOW
+        trRatio > 2.0 && absDeltaMm >= 1.5 -> CuppingRisk.ELEVATED
+        absDeltaMm >= 2.5 -> CuppingRisk.ELEVATED
+        absDeltaMm >= 0.9 -> CuppingRisk.MODERATE
+        else -> CuppingRisk.LOW
     }
 
     fun compareSpecies(primary: WoodSpecies, secondary: WoodSpecies): SpeciesComparison {

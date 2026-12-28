@@ -136,28 +136,7 @@ fun AtlasScreen(
         )
 
         if (state.atlasMatches.isEmpty()) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(stringResource(R.string.atlas_empty_title), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        stringResource(R.string.atlas_empty_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Button(
-                        onClick = onClearFilters,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text(stringResource(R.string.atlas_clear_filters))
-                    }
-                }
-            }
+            AtlasEmptyCard(onClearFilters = onClearFilters)
         } else {
             LazyColumn(
                 modifier = Modifier
@@ -185,6 +164,32 @@ fun AtlasScreen(
             onExportPdf = { onExportSpeciesPdf(selected) },
             onSelectLookalike = onSelectSpecies,
         )
+    }
+}
+
+@Composable
+private fun AtlasEmptyCard(onClearFilters: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(stringResource(R.string.atlas_empty_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.atlas_empty_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(
+                onClick = onClearFilters,
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.atlas_clear_filters))
+            }
+        }
     }
 }
 
@@ -414,7 +419,10 @@ private fun SpeciesMonographSheet(
 
             val lookalikes = species.lookalikeIds.mapNotNull { XylariumCatalog.findById(it) }
             if (lookalikes.isNotEmpty()) {
-                Text(stringResource(R.string.monograph_lookalikes_section), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.monograph_lookalikes_section),
+                    style = MaterialTheme.typography.titleMedium,
+                )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     lookalikes.forEach { other ->
                         FilterChip(
@@ -426,45 +434,57 @@ private fun SpeciesMonographSheet(
                 }
             }
 
-            Button(
-                onClick = onSimulate,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag("btn_monograph_simulate"),
-            ) {
-                Text(stringResource(R.string.monograph_simulate_btn))
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                OutlinedButton(
-                    onClick = onShareText,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_monograph_share_text"),
-                ) {
-                    Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.size(6.dp))
-                    Text(stringResource(R.string.monograph_share_text_btn))
-                }
-                OutlinedButton(
-                    onClick = onExportPdf,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_monograph_export_pdf"),
-                ) {
-                    Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.size(6.dp))
-                    Text(stringResource(R.string.monograph_export_pdf_btn))
-                }
-            }
-
+            MonographActionButtons(
+                onSimulate = onSimulate,
+                onShareText = onShareText,
+                onExportPdf = onExportPdf,
+            )
             Spacer(modifier = Modifier.height(18.dp))
+        }
+    }
+}
+
+@Composable
+private fun MonographActionButtons(
+    onSimulate: () -> Unit,
+    onShareText: () -> Unit,
+    onExportPdf: () -> Unit,
+) {
+    Button(
+        onClick = onSimulate,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .testTag("btn_monograph_simulate"),
+    ) {
+        Text(stringResource(R.string.monograph_simulate_btn))
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        OutlinedButton(
+            onClick = onShareText,
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+                .testTag("btn_monograph_share_text"),
+        ) {
+            Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.size(6.dp))
+            Text(stringResource(R.string.monograph_share_text_btn))
+        }
+        OutlinedButton(
+            onClick = onExportPdf,
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+                .testTag("btn_monograph_export_pdf"),
+        ) {
+            Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.size(6.dp))
+            Text(stringResource(R.string.monograph_export_pdf_btn))
         }
     }
 }

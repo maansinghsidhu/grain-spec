@@ -72,53 +72,11 @@ fun MovementScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(movement.selectedSpecies.commonName, style = MaterialTheme.typography.titleLarge)
-                Text(
-                    movement.selectedSpecies.scientificName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            OutlinedButton(
-                onClick = {
-                    val list = XylariumCatalog.allSpecies
-                    val nextIdx = (list.indexOfFirst { it.id == movement.selectedSpecies.id } + 1) % list.size
-                    onCycleSpecies(list[nextIdx])
-                },
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .testTag("btn_cycle_species"),
-            ) {
-                Text(stringResource(R.string.movement_change_species))
-            }
-        }
-
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = movement.canvasAnatomy == PoreAnatomy.RING_POROUS,
-                onClick = { onSelectAnatomy(PoreAnatomy.RING_POROUS) },
-                label = { Text(stringResource(R.string.filter_ring_porous)) },
-                modifier = Modifier.testTag("chip_sim_ring"),
-            )
-            FilterChip(
-                selected = movement.canvasAnatomy == PoreAnatomy.DIFFUSE_POROUS,
-                onClick = { onSelectAnatomy(PoreAnatomy.DIFFUSE_POROUS) },
-                label = { Text(stringResource(R.string.filter_diffuse_porous)) },
-                modifier = Modifier.testTag("chip_sim_diffuse"),
-            )
-            FilterChip(
-                selected = movement.canvasAnatomy == PoreAnatomy.NON_POROUS_SOFTWOOD,
-                onClick = { onSelectAnatomy(PoreAnatomy.NON_POROUS_SOFTWOOD) },
-                label = { Text(stringResource(R.string.filter_softwood)) },
-                modifier = Modifier.testTag("chip_sim_softwood"),
-            )
-        }
+        MovementHeaderSection(
+            movement = movement,
+            onSelectAnatomy = onSelectAnatomy,
+            onCycleSpecies = onCycleSpecies,
+        )
 
         EndGrainMovementCanvas(
             anatomy = movement.canvasAnatomy,
@@ -128,44 +86,7 @@ fun MovementScreen(
             deltaWidthMm = calc.deltaWidthMm,
         )
 
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-            modifier = Modifier.testTag("movement_result_card"),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.movement_delta_label),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
-                Text(
-                    text = "%+.2f mm  (%+.3f in)".format(calc.deltaWidthMm, calc.deltaWidthInches),
-                    style = MaterialTheme.typography.headlineMedium.merge(TabularMetricStyle),
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.testTag("txt_movement_delta_mm"),
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        text = stringResource(R.string.movement_tr_ratio_fmt, calc.trRatio),
-                        style = TabularMetricStyle,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                    Text(
-                        text = "${calc.stabilityRating.name} · ${calc.cuppingRisk.name}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                }
-            }
-        }
+        MovementResultCard(calc = calc)
 
         MovementSlidersCard(
             movement = movement,
@@ -185,6 +106,104 @@ fun MovementScreen(
         )
 
         Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MovementHeaderSection(
+    movement: com.northfield.grainspec.ui.state.MovementUiState,
+    onSelectAnatomy: (PoreAnatomy) -> Unit,
+    onCycleSpecies: (WoodSpecies) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(movement.selectedSpecies.commonName, style = MaterialTheme.typography.titleLarge)
+            Text(
+                movement.selectedSpecies.scientificName,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        OutlinedButton(
+            onClick = {
+                val list = XylariumCatalog.allSpecies
+                val nextIdx = (list.indexOfFirst { it.id == movement.selectedSpecies.id } + 1) % list.size
+                onCycleSpecies(list[nextIdx])
+            },
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .testTag("btn_cycle_species"),
+        ) {
+            Text(stringResource(R.string.movement_change_species))
+        }
+    }
+
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = movement.canvasAnatomy == PoreAnatomy.RING_POROUS,
+            onClick = { onSelectAnatomy(PoreAnatomy.RING_POROUS) },
+            label = { Text(stringResource(R.string.filter_ring_porous)) },
+            modifier = Modifier.testTag("chip_sim_ring"),
+        )
+        FilterChip(
+            selected = movement.canvasAnatomy == PoreAnatomy.DIFFUSE_POROUS,
+            onClick = { onSelectAnatomy(PoreAnatomy.DIFFUSE_POROUS) },
+            label = { Text(stringResource(R.string.filter_diffuse_porous)) },
+            modifier = Modifier.testTag("chip_sim_diffuse"),
+        )
+        FilterChip(
+            selected = movement.canvasAnatomy == PoreAnatomy.NON_POROUS_SOFTWOOD,
+            onClick = { onSelectAnatomy(PoreAnatomy.NON_POROUS_SOFTWOOD) },
+            label = { Text(stringResource(R.string.filter_softwood)) },
+            modifier = Modifier.testTag("chip_sim_softwood"),
+        )
+    }
+}
+
+@Composable
+private fun MovementResultCard(calc: com.northfield.grainspec.domain.engine.MovementCalculationResult) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.testTag("movement_result_card"),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.movement_delta_label),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Text(
+                text = "%+.2f mm  (%+.3f in)".format(calc.deltaWidthMm, calc.deltaWidthInches),
+                style = MaterialTheme.typography.headlineMedium.merge(TabularMetricStyle),
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.testTag("txt_movement_delta_mm"),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = stringResource(R.string.movement_tr_ratio_fmt, calc.trRatio),
+                    style = TabularMetricStyle,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+                Text(
+                    text = "${calc.stabilityRating.name} · ${calc.cuppingRisk.name}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+        }
     }
 }
 

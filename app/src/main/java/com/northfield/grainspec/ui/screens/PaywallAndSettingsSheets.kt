@@ -310,55 +310,70 @@ fun BenchSettingsSheet(
             )
 
             Text(stringResource(R.string.settings_backup_title), style = MaterialTheme.typography.titleMedium)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedButton(
-                    onClick = onExportJson,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_export_json"),
-                ) {
-                    Text(stringResource(R.string.settings_export_json))
-                }
-                OutlinedButton(
-                    onClick = onImportJson,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_import_json"),
-                ) {
-                    Text(stringResource(R.string.settings_import_json))
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedButton(
-                    onClick = onOpenLanguageSettings,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_app_language"),
-                ) {
-                    Text(stringResource(R.string.settings_language))
-                }
-                OutlinedButton(
-                    onClick = onOpenPrivacyPolicy,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_privacy_policy"),
-                ) {
-                    Text(stringResource(R.string.settings_privacy))
-                }
-            }
+            SettingsPortabilityFooter(
+                onExportJson = onExportJson,
+                onImportJson = onImportJson,
+                onOpenLanguageSettings = onOpenLanguageSettings,
+                onOpenPrivacyPolicy = onOpenPrivacyPolicy,
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun SettingsPortabilityFooter(
+    onExportJson: () -> Unit,
+    onImportJson: () -> Unit,
+    onOpenLanguageSettings: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedButton(
+            onClick = onExportJson,
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+                .testTag("btn_export_json"),
+        ) {
+            Text(stringResource(R.string.settings_export_json))
+        }
+        OutlinedButton(
+            onClick = onImportJson,
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+                .testTag("btn_import_json"),
+        ) {
+            Text(stringResource(R.string.settings_import_json))
+        }
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedButton(
+            onClick = onOpenLanguageSettings,
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+                .testTag("btn_app_language"),
+        ) {
+            Text(stringResource(R.string.settings_language))
+        }
+        OutlinedButton(
+            onClick = onOpenPrivacyPolicy,
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+                .testTag("btn_privacy_policy"),
+        ) {
+            Text(stringResource(R.string.settings_privacy))
         }
     }
 }

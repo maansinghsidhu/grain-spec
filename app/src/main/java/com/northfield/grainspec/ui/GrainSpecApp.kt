@@ -64,48 +64,61 @@ import com.northfield.grainspec.ui.theme.GrainSpecTheme
 private const val PRIVACY_POLICY_URL =
     "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#grain-spec"
 
-@Composable
-fun GrainSpecApp(viewModel: GrainSpecViewModel) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val snackbarHostState = remember { SnackbarHostState() }
+private data class BackupExportLaunchers(
+    val launchCsv: () -> Unit,
+    val launchJsonExport: () -> Unit,
+    val launchJsonImport: () -> Unit,
+)
 
+@Composable
+private fun rememberBackupLaunchers(viewModel: GrainSpecViewModel): BackupExportLaunchers {
+    val context = LocalContext.current
     val csvExporter = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/csv"),
     ) { uri ->
         if (uri != null) {
             runCatching {
-                context.contentResolver.openOutputStream(uri)?.use { stream ->
-                    stream.write(viewModel.exportCsvString().encodeToByteArray())
+                context.contentResolver.openOutputStream(uri)?.use {
+                    it.write(viewModel.exportCsvString().encodeToByteArray())
                 }
             }
         }
     }
-
     val jsonExporter = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
     ) { uri ->
         if (uri != null) {
             runCatching {
-                context.contentResolver.openOutputStream(uri)?.use { stream ->
-                    stream.write(viewModel.exportBackupJsonBytes())
+                context.contentResolver.openOutputStream(uri)?.use {
+                    it.write(viewModel.exportBackupJsonBytes())
                 }
             }
         }
     }
-
     val jsonImporter = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
         if (uri != null) {
             runCatching {
-                context.contentResolver.openInputStream(uri)?.use { stream ->
-                    val bytes = stream.readBytes()
-                    viewModel.importBackupJsonBytes(bytes)
+                context.contentResolver.openInputStream(uri)?.use {
+                    viewModel.importBackupJsonBytes(it.readBytes())
                 }
             }
         }
     }
+    return BackupExportLaunchers(
+        launchCsv = { csvExporter.launch("grainspec_lumber_lots.csv") },
+        launchJsonExport = { jsonExporter.launch("grainspec_backup.json") },
+        launchJsonImport = { jsonImporter.launch(arrayOf("application/json")) },
+    )
+}
+
+@Composable
+fun GrainSpecApp(viewModel: GrainSpecViewModel) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val launchers = rememberBackupLaunchers(viewModel)
 
     LaunchedEffect(state.transientBanner) {
         val message = state.transientBanner ?: return@LaunchedEffect
@@ -141,7 +154,7 @@ fun GrainSpecApp(viewModel: GrainSpecViewModel) {
                 WorkspaceContent(
                     state = state,
                     viewModel = viewModel,
-                    onExportCsv = { csvExporter.launch("grainspec_lumber_lots.csv") },
+                    onExportCsv = launchers.launchCsv,
                     onShareSpeciesText = { species ->
                         val intent = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
@@ -166,8 +179,8 @@ fun GrainSpecApp(viewModel: GrainSpecViewModel) {
                 GrainSpecModalSheets(
                     state = state,
                     viewModel = viewModel,
-                    onExportJson = { jsonExporter.launch("grainspec_backup.json") },
-                    onImportJson = { jsonImporter.launch(arrayOf("application/json")) },
+                    onExportJson = launchers.launchJsonExport,
+                    onImportJson = launchers.launchJsonImport,
                 )
             }
         }

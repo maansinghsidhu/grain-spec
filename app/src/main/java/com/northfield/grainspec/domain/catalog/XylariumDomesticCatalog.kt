@@ -8,9 +8,7 @@ import com.northfield.grainspec.domain.model.SensitizerLevel
 import com.northfield.grainspec.domain.model.TylosesPresence
 import com.northfield.grainspec.domain.model.WoodSpecies
 
-@Suppress("LongMethod")
-internal object XylariumDomesticCatalog {
-    val species: List<WoodSpecies> = listOf(
+internal val domesticXylariumSpecies: List<WoodSpecies> = listOf(
         WoodSpecies(
             id = "white_oak",
             commonName = "White Oak",
@@ -996,7 +994,8 @@ internal object XylariumDomesticCatalog {
             heartwoodColorHex = 0xFFB86E42,
             silicaContent = false,
             sensitizerLevel = SensitizerLevel.TOXIC_SILICA,
-            sensitizerNotes = "TOXIC taxine alkaloids! Strict respirator + eye/skin protection required; never use for foodware.",
+            sensitizerNotes = "TOXIC taxine alkaloids! Strict respirator & eye/skin PPE required; " +
+                "never use for foodware.",
             macroSummary = "Non-porous softwood lacking resin canals; dense amber-orange rings.",
             workabilityNotes = "Exceptionally elastic and hard for a conifer; classic English longbow timber.",
             lookalikeIds = listOf("aromatic_red_cedar", "redwood", "douglas_fir"),
@@ -1329,7 +1328,6 @@ internal object XylariumDomesticCatalog {
             sensitizerNotes = "Non-toxic; requires winter felling + fast kiln drying to stay pure ivory.",
             macroSummary = "Ivory white throughout; tiny pores arranged in faint radial chains.",
             workabilityNotes = "Inlay & stringing contrast favorite alongside ebony; dyes jet-black cleanly.",
-            lookalikeIds = listOf("sycamore_maple", "boxwood", "hard_maple"),
-        ),
-    )
-}
+        lookalikeIds = listOf("sycamore_maple", "boxwood", "hard_maple"),
+    ),
+)

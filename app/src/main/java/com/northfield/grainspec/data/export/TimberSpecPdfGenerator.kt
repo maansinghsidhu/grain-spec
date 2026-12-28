@@ -151,6 +151,13 @@ object TimberSpecPdfGenerator {
         return y + 30f
     }
 
+    private data class TextBlockSpec(
+        val x: Float,
+        val startY: Float,
+        val paint: Paint,
+        val maxWidth: Float,
+    )
+
     private fun drawSafetyAndNotes(
         canvas: Canvas,
         species: WoodSpecies,
@@ -165,37 +172,35 @@ object TimberSpecPdfGenerator {
         y = drawWrappedText(
             canvas,
             "Sensitizer (${species.sensitizerLevel.name}): ${species.sensitizerNotes}",
-            MARGIN_X,
-            y,
-            paints.body,
-            maxWidth,
+            TextBlockSpec(MARGIN_X, y, paints.body, maxWidth),
         )
         y += 10f
-        y = drawWrappedText(canvas, "Workability: ${species.workabilityNotes}", MARGIN_X, y, paints.body, maxWidth)
+        y = drawWrappedText(
+            canvas,
+            "Workability: ${species.workabilityNotes}",
+            TextBlockSpec(MARGIN_X, y, paints.body, maxWidth),
+        )
 
         if (lotNotes.isNotBlank()) {
             y += 24f
             canvas.drawText("WORKSHOP AUDIT & LOT NOTES", MARGIN_X, y, paints.section)
             y += 20f
-            drawWrappedText(canvas, lotNotes, MARGIN_X, y, paints.body, maxWidth)
+            drawWrappedText(canvas, lotNotes, TextBlockSpec(MARGIN_X, y, paints.body, maxWidth))
         }
     }
 
     private fun drawWrappedText(
         canvas: Canvas,
         text: String,
-        x: Float,
-        startY: Float,
-        paint: Paint,
-        maxWidth: Float,
+        spec: TextBlockSpec,
     ): Float {
-        var y = startY
+        var y = spec.startY
         val words = text.split(Regex("\\s+"))
         var line = StringBuilder()
         for (word in words) {
             val candidate = if (line.isEmpty()) word else "$line $word"
-            if (paint.measureText(candidate) > maxWidth && line.isNotEmpty()) {
-                canvas.drawText(line.toString(), x, y, paint)
+            if (spec.paint.measureText(candidate) > spec.maxWidth && line.isNotEmpty()) {
+                canvas.drawText(line.toString(), spec.x, y, spec.paint)
                 y += 17f
                 line = StringBuilder(word)
             } else {
@@ -203,7 +208,7 @@ object TimberSpecPdfGenerator {
             }
         }
         if (line.isNotEmpty()) {
-            canvas.drawText(line.toString(), x, y, paint)
+            canvas.drawText(line.toString(), spec.x, y, spec.paint)
             y += 17f
         }
         return y

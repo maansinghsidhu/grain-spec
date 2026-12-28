@@ -607,41 +607,58 @@ private fun DiagnosisResultCard(
                 )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(
-                    onClick = { onOpenMonograph(matched) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_diagnosis_monograph"),
-                ) {
-                    Text(stringResource(R.string.loupe_open_monograph))
-                }
-                OutlinedButton(
-                    onClick = { onSimulateSpecies(matched) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_diagnosis_simulate"),
-                ) {
-                    Text(stringResource(R.string.loupe_send_to_sim))
-                }
-            }
+            DiagnosisActionsSection(
+                matched = matched,
+                isPro = isPro,
+                onOpenMonograph = onOpenMonograph,
+                onSimulateSpecies = onSimulateSpecies,
+                onOpenPaywall = onOpenPaywall,
+            )
+        }
+    }
+}
 
-            if (!isPro) {
-                OutlinedButton(
-                    onClick = onOpenPaywall,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_loupe_upgrade_pro"),
-                ) {
-                    Text(stringResource(R.string.loupe_upgrade_ai_hint))
-                }
-            }
+@Composable
+private fun DiagnosisActionsSection(
+    matched: WoodSpecies,
+    isPro: Boolean,
+    onOpenMonograph: (WoodSpecies) -> Unit,
+    onSimulateSpecies: (WoodSpecies) -> Unit,
+    onOpenPaywall: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Button(
+            onClick = { onOpenMonograph(matched) },
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+                .testTag("btn_diagnosis_monograph"),
+        ) {
+            Text(stringResource(R.string.loupe_open_monograph))
+        }
+        OutlinedButton(
+            onClick = { onSimulateSpecies(matched) },
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+                .testTag("btn_diagnosis_simulate"),
+        ) {
+            Text(stringResource(R.string.loupe_send_to_sim))
+        }
+    }
+
+    if (!isPro) {
+        OutlinedButton(
+            onClick = onOpenPaywall,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .testTag("btn_loupe_upgrade_pro"),
+        ) {
+            Text(stringResource(R.string.loupe_upgrade_ai_hint))
         }
     }
 }

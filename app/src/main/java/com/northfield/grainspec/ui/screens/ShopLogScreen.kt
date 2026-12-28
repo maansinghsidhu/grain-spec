@@ -64,12 +64,13 @@ import com.northfield.grainspec.domain.engine.BoardDefectGuide
 import com.northfield.grainspec.domain.engine.DefectSeverity
 import com.northfield.grainspec.domain.model.WoodSpecies
 import com.northfield.grainspec.ui.state.GrainSpecUiState
+import com.northfield.grainspec.ui.state.LumberLotDraft
 import com.northfield.grainspec.ui.theme.TabularMetricStyle
 
 @Composable
 fun ShopLogScreen(
     state: GrainSpecUiState,
-    onSaveLot: (String, WoodSpecies, Double, Double, Double, Double, String, String, String) -> Unit,
+    onSaveLot: (LumberLotDraft) -> Unit,
     onDeleteLot: (Long) -> Unit,
     onSelectDefect: (BoardDefectGuide?) -> Unit,
     onExportCsv: () -> Unit,
@@ -139,8 +140,8 @@ fun ShopLogScreen(
         AddLumberLotDialog(
             defaultSpecies = state.movement.selectedSpecies,
             onDismiss = { showAddLotDialog = false },
-            onSave = { code, species, bf, mc, widthMm, defectTag, notes ->
-                onSaveLot(code, species, bf, mc, widthMm, 25.4, "Kiln Dried", defectTag, notes)
+            onSave = { draft ->
+                onSaveLot(draft)
                 showAddLotDialog = false
             },
         )
@@ -393,12 +394,11 @@ private fun DefectDetailSheet(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AddLumberLotDialog(
     defaultSpecies: WoodSpecies,
     onDismiss: () -> Unit,
-    onSave: (String, WoodSpecies, Double, Double, Double, String, String) -> Unit,
+    onSave: (LumberLotDraft) -> Unit,
 ) {
     var lotCode by rememberSaveable { mutableStateOf("LOT-BW-09") }
     var boardFeetText by rememberSaveable { mutableStateOf("28.0") }
@@ -408,94 +408,43 @@ private fun AddLumberLotDialog(
     var selectedSpeciesId by rememberSaveable { mutableStateOf(defaultSpecies.id) }
     var selectedDefect by rememberSaveable { mutableStateOf("Clear FAS") }
 
-    val quickSpecies = remember {
-        listOf("white_oak", "black_walnut", "hard_maple", "american_cherry")
-            .mapNotNull { XylariumCatalog.findById(it) }
-    }
     val chosenSpecies = XylariumCatalog.findById(selectedSpeciesId) ?: defaultSpecies
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.shoplog_add_lot)) },
         text = {
-            Column(
-                modifier = Modifier
-                    .semantics { testTagsAsResourceId = true }
-                    .verticalScroll(rememberScrollState())
-                    .testTag("add_lot_dialog"),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedTextField(
-                    value = lotCode,
-                    onValueChange = { lotCode = it },
-                    label = { Text(stringResource(R.string.shoplog_lot_code_label)) },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("input_lot_code"),
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    quickSpecies.forEach { sp ->
-                        FilterChip(
-                            selected = sp.id == selectedSpeciesId,
-                            onClick = { selectedSpeciesId = sp.id },
-                            label = { Text(sp.commonName) },
-                        )
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = boardFeetText,
-                        onValueChange = { boardFeetText = it },
-                        label = { Text(stringResource(R.string.shoplog_board_feet_label)) },
-                        singleLine = true,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("input_board_feet"),
-                    )
-                    OutlinedTextField(
-                        value = moistureText,
-                        onValueChange = { moistureText = it },
-                        label = { Text(stringResource(R.string.shoplog_moisture_label)) },
-                        singleLine = true,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("input_moisture_pct"),
-                    )
-                }
-                OutlinedTextField(
-                    value = widthText,
-                    onValueChange = { widthText = it },
-                    label = { Text(stringResource(R.string.shoplog_width_label)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("Clear FAS", "End-Check", "Cup & Bow", "Wane").forEach { tag ->
-                        FilterChip(
-                            selected = selectedDefect == tag,
-                            onClick = { selectedDefect = tag },
-                            label = { Text(tag) },
-                        )
-                    }
-                }
-                OutlinedTextField(
-                    value = notesText,
-                    onValueChange = { notesText = it },
-                    label = { Text(stringResource(R.string.shoplog_notes_label)) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("input_lot_notes"),
-                )
-            }
+            AddLotFieldsColumn(
+                lotCode = lotCode,
+                onLotCodeChange = { lotCode = it },
+                selectedSpeciesId = selectedSpeciesId,
+                onSelectSpeciesId = { selectedSpeciesId = it },
+                boardFeetText = boardFeetText,
+                onBoardFeetChange = { boardFeetText = it },
+                moistureText = moistureText,
+                onMoistureChange = { moistureText = it },
+                widthText = widthText,
+                onWidthChange = { widthText = it },
+                selectedDefect = selectedDefect,
+                onSelectDefect = { selectedDefect = it },
+                notesText = notesText,
+                onNotesChange = { notesText = it },
+            )
         },
         confirmButton = {
             Button(
                 onClick = {
-                    val bf = boardFeetText.toDoubleOrNull() ?: 20.0
-                    val mc = moistureText.toDoubleOrNull() ?: 9.0
-                    val w = widthText.toDoubleOrNull() ?: 180.0
-                    onSave(lotCode, chosenSpecies, bf, mc, w, selectedDefect, notesText)
+                    onSave(
+                        LumberLotDraft(
+                            lotCode = lotCode,
+                            species = chosenSpecies,
+                            boardFeet = boardFeetText.toDoubleOrNull() ?: 20.0,
+                            moisturePct = moistureText.toDoubleOrNull() ?: 9.0,
+                            widthMm = widthText.toDoubleOrNull() ?: 180.0,
+                            defectTag = selectedDefect,
+                            notes = notesText,
+                        ),
+                    )
                 },
                 modifier = Modifier
                     .heightIn(min = 48.dp)
@@ -505,12 +454,103 @@ private fun AddLumberLotDialog(
             }
         },
         dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.shoplog_cancel))
             }
         },
     )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AddLotFieldsColumn(
+    lotCode: String,
+    onLotCodeChange: (String) -> Unit,
+    selectedSpeciesId: String,
+    onSelectSpeciesId: (String) -> Unit,
+    boardFeetText: String,
+    onBoardFeetChange: (String) -> Unit,
+    moistureText: String,
+    onMoistureChange: (String) -> Unit,
+    widthText: String,
+    onWidthChange: (String) -> Unit,
+    selectedDefect: String,
+    onSelectDefect: (String) -> Unit,
+    notesText: String,
+    onNotesChange: (String) -> Unit,
+) {
+    val quickSpecies = remember {
+        listOf("white_oak", "black_walnut", "hard_maple", "american_cherry")
+            .mapNotNull { XylariumCatalog.findById(it) }
+    }
+    Column(
+        modifier = Modifier
+            .semantics { testTagsAsResourceId = true }
+            .verticalScroll(rememberScrollState())
+            .testTag("add_lot_dialog"),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedTextField(
+            value = lotCode,
+            onValueChange = onLotCodeChange,
+            label = { Text(stringResource(R.string.shoplog_lot_code_label)) },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("input_lot_code"),
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            quickSpecies.forEach { sp ->
+                FilterChip(
+                    selected = sp.id == selectedSpeciesId,
+                    onClick = { onSelectSpeciesId(sp.id) },
+                    label = { Text(sp.commonName) },
+                )
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = boardFeetText,
+                onValueChange = onBoardFeetChange,
+                label = { Text(stringResource(R.string.shoplog_board_feet_label)) },
+                singleLine = true,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("input_board_feet"),
+            )
+            OutlinedTextField(
+                value = moistureText,
+                onValueChange = onMoistureChange,
+                label = { Text(stringResource(R.string.shoplog_moisture_label)) },
+                singleLine = true,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("input_moisture_pct"),
+            )
+        }
+        OutlinedTextField(
+            value = widthText,
+            onValueChange = onWidthChange,
+            label = { Text(stringResource(R.string.shoplog_width_label)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Clear FAS", "End-Check", "Cup & Bow", "Wane").forEach { tag ->
+                FilterChip(
+                    selected = selectedDefect == tag,
+                    onClick = { onSelectDefect(tag) },
+                    label = { Text(tag) },
+                )
+            }
+        }
+        OutlinedTextField(
+            value = notesText,
+            onValueChange = onNotesChange,
+            label = { Text(stringResource(R.string.shoplog_notes_label)) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("input_lot_notes"),
+        )
+    }
 }

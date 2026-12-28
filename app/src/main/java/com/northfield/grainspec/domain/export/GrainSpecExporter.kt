@@ -113,8 +113,8 @@ object GrainSpecExporter {
         }
         return runCatching {
             val payload = json.decodeFromString<GrainSpecBackupPayload>(rawBytes.decodeToString())
-            if (payload.lots.size > MAX_IMPORT_RECORDS) {
-                throw IllegalArgumentException("Backup exceeds 500 record limit")
+            require(payload.lots.size <= MAX_IMPORT_RECORDS) {
+                "Backup exceeds 500 record limit"
             }
             payload
         }

@@ -4,7 +4,7 @@ import com.northfield.grainspec.domain.model.WoodSpecies
 
 object XylariumCatalog {
     val allSpecies: List<WoodSpecies> by lazy {
-        (XylariumDomesticCatalog.species + XylariumExoticCatalog.species)
+        (domesticXylariumSpecies + exoticXylariumSpecies)
             .sortedBy { it.commonName }
     }
 
