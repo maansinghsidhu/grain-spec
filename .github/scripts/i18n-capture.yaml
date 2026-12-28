@@ -1,0 +1,15 @@
+appId: com.northfield.grainspec
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "loupe_screen"
+    timeout: 12000
+- takeScreenshot: "i18n_${LOCALE}_01_loupe"
+- tapOn:
+    id: "nav_atlas"
+- extendedWaitUntil:
+    visible:
+      id: "atlas_screen"
+    timeout: 8000
+- takeScreenshot: "i18n_${LOCALE}_02_atlas"

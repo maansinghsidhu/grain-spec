@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GrainSpec</string>
+    <string name="app_subtitle">Xylarium &amp; Bench Loupe</string>
+    <string name="shortcut_loupe_short">Macro Loupe</string>
+    <string name="shortcut_loupe_long">Open 10x Macro Loupe</string>
+    <string name="shortcut_movement_short">EMC Sim</string>
+    <string name="shortcut_movement_long">Seasonal Wood Movement</string>
+    <string name="share_inspect_lumber_photo">Inspect Lumber Photo</string>
+    <string name="widget_title">GrainSpec Bench Reference</string>
+    <string name="widget_description">Quick Janka hardness, EMC target, and 10x Loupe launcher.</string>
+    <string name="widget_header">GrainSpec Bench</string>
+    <string name="widget_species_line">White Oak · 1,350 lbf</string>
+    <string name="widget_emc_line" formatted="false">Target EMC: 8.0% -> 12.0%</string>
+    <string name="widget_open_loupe">Loupe</string>
+    <string name="widget_open_sim">EMC Sim</string>
+
+    <string name="nav_loupe">Loupe</string>
+    <string name="nav_atlas">Atlas</string>
+    <string name="nav_movement">Movement</string>
+    <string name="nav_shoplog">Shop Log</string>
+
+    <string name="badge_pro_active">PRO</string>
+    <string name="badge_pro_preview">PRO PREVIEW</string>
+    <string name="badge_free_tier">FREE</string>
+    <string name="cd_settings">Bench Settings</string>
+    <string name="cd_upgrade_pro">GrainSpec Pro</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_torch_toggle">Toggle loupe torch</string>
+    <string name="cd_delete_lot">Delete lumber lot</string>
+
+    <string name="loupe_title">10x Macro Loupe</string>
+    <string name="loupe_subtitle">Inspect end-grain pores, rays &amp; tyloses</string>
+    <string name="loupe_permission_title">Camera Loupe Ready</string>
+    <string name="loupe_permission_desc">Grant camera permission for live 10x torch-assisted end-grain magnification, or inspect a photo / sample specimen.</string>
+    <string name="loupe_grant_camera">Enable Live Camera</string>
+    <string name="loupe_pick_photo">Pick Photo</string>
+    <string name="loupe_inspect_sample">Inspect End-Grain</string>
+    <string name="loupe_analyzing">Analyzing end-grain anatomy…</string>
+    <string name="loupe_zoom_label">Magnification: %.1fx</string>
+    <string name="loupe_torch_on">Torch On</string>
+    <string name="loupe_torch_off">Torch Off</string>
+    <string name="loupe_quick_key_title">Quick Macro Key</string>
+    <string name="loupe_diagnosis_ai_tag">Gemini 2.5 Flash AI</string>
+    <string name="loupe_diagnosis_macro_tag">Offline Macro Key</string>
+    <string name="loupe_open_monograph">Open Monograph</string>
+    <string name="loupe_send_to_sim">Simulate EMC</string>
+    <string name="loupe_upgrade_ai_hint">Unlock Gemini 2.5 Flash photo diagnosis in GrainSpec Pro</string>
+
+    <string name="atlas_title">Botanical Xylarium</string>
+    <string name="atlas_count_label">%1$d of %2$d species</string>
+    <string name="atlas_search_hint">Search species, Latin name, or pore cue…</string>
+    <string name="atlas_clear_filters">Reset Key</string>
+    <string name="atlas_empty_title">No Matching Species</string>
+    <string name="atlas_empty_desc">Adjust pore, ray, or origin filters to view matching timbers.</string>
+    <string name="atlas_janka_fmt">%1$d lbf</string>
+    <string name="atlas_sg_fmt">SG %1$.2f</string>
+    <string name="atlas_shrink_fmt" formatted="false">T %1$.1f%% · R %2$.1f%%</string>
+
+    <string name="filter_ring_porous">Ring-Porous</string>
+    <string name="filter_diffuse_porous">Diffuse-Porous</string>
+    <string name="filter_semi_ring">Semi-Ring</string>
+    <string name="filter_softwood">Softwood</string>
+    <string name="filter_broad_rays">Broad Rays</string>
+    <string name="filter_medium_rays">10x Rays</string>
+    <string name="filter_fine_rays">Fine Rays</string>
+    <string name="filter_tyloses_abundant">Tyloses Present</string>
+    <string name="filter_tyloses_absent">Open Pores</string>
+
+    <string name="monograph_macro_section">Macroscopic End-Grain Key</string>
+    <string name="monograph_safety_section">Sensitizer &amp; Silica Profile</string>
+    <string name="monograph_workability_section">Shop Workability</string>
+    <string name="monograph_lookalikes_section">Common Lookalikes</string>
+    <string name="monograph_simulate_btn">Simulate Movement</string>
+    <string name="monograph_export_pdf_btn">Export Spec PDF (Pro)</string>
+    <string name="monograph_share_text_btn">Share Spec Text</string>
+
+    <string name="movement_title">EMC Movement Lab</string>
+    <string name="movement_subtitle">End-grain pore cross-section &amp; seasonal expansion</string>
+    <string name="movement_cut_flatsawn">Flatsawn (T)</string>
+    <string name="movement_cut_quartersawn">Quartersawn (R)</string>
+    <string name="movement_cut_rift">Rift (Avg)</string>
+    <string name="movement_width_fmt">Board Width: %1$.0f mm (%2$.1f in)</string>
+    <string name="movement_initial_emc_fmt" formatted="false">Shop EMC: %1$.1f%%</string>
+    <string name="movement_target_emc_fmt" formatted="false">Ambient EMC: %1$.1f%%</string>
+    <string name="movement_delta_label">Predicted Expansion / Shrinkage</string>
+    <string name="movement_tr_ratio_fmt">T/R Ratio: %1$.2f</string>
+    <string name="movement_stability_label">Stability</string>
+    <string name="movement_cupping_label">Cupping Risk</string>
+    <string name="movement_comparator_title">Janka &amp; Density Comparator</string>
+    <string name="movement_swap_compare">Cycle Compare Species</string>
+    <string name="movement_change_species">Switch Species</string>
+
+    <string name="shoplog_title">Shop Log &amp; Defect Triage</string>
+    <string name="shoplog_tab_lots">Lumber Lots</string>
+    <string name="shoplog_tab_defects">Defect Triage</string>
+    <string name="shoplog_add_lot">Log Lumber Lot</string>
+    <string name="shoplog_export_csv">Export CSV</string>
+    <string name="shoplog_sync_cloud">Cloud Sync</string>
+    <string name="shoplog_empty_lots">No Lumber Lots Logged</string>
+    <string name="shoplog_empty_lots_desc" formatted="false">Record incoming boards, moisture %, and defects for shop tracking.</string>
+    <string name="shoplog_salvage_fmt" formatted="false">Est. Yield: %1$d%%</string>
+    <string name="shoplog_lot_code_label">Lot Code</string>
+    <string name="shoplog_board_feet_label">Board Feet (bf)</string>
+    <string name="shoplog_moisture_label" formatted="false">Moisture Content (%)</string>
+    <string name="shoplog_width_label">Board Width (mm)</string>
+    <string name="shoplog_notes_label">Kiln &amp; Defect Notes</string>
+    <string name="shoplog_save_lot">Save Lumber Lot</string>
+    <string name="shoplog_cancel">Cancel</string>
+    <string name="shoplog_defect_cause">Root Cause</string>
+    <string name="shoplog_defect_remediation">Milling &amp; Kiln Protocol</string>
+
+    <string name="paywall_title">GrainSpec Pro Studio</string>
+    <string name="paywall_subtitle">Commercial wood identification, client spec sheets &amp; cloud backup</string>
+    <string name="paywall_feat_ai">Gemini 2.5 Flash end-grain &amp; face-grain photo ID with lookalike &amp; toxin checks</string>
+    <string name="paywall_feat_pdf">Client-ready Timber Specification &amp; Defect Audit PDF sheets</string>
+    <string name="paywall_feat_sync">Multi-device workshop backup via Google Sign-In &amp; Cloud Firestore</string>
+    <string name="paywall_feat_logs">Unlimited lumber-lot acclimation history &amp; side-by-side matrix</string>
+    <string name="paywall_best_value">Best Value</string>
+    <string name="paywall_restore">Restore Purchases</string>
+    <string name="paywall_pending_notice">Payment pending Google Play confirmation.</string>
+    <string name="paywall_preview_title">QA / Offline Pro Preview</string>
+    <string name="paywall_preview_desc">Test Pro features offline when Play Store billing is unavailable.</string>
+
+    <string name="settings_title">Bench Settings</string>
+    <string name="settings_dynamic_color">Material You Dynamic Color</string>
+    <string name="settings_dynamic_color_desc">Blend app palette with Android wallpaper colors</string>
+    <string name="settings_cloud_title">Workshop Cloud Backup (Optional)</string>
+    <string name="settings_cloud_signed_out">Offline-first local storage active. Sign in optionally to sync lots.</string>
+    <string name="settings_cloud_sign_in">Sign in with Google</string>
+    <string name="settings_cloud_sign_out">Sign Out</string>
+    <string name="settings_cloud_sync_now">Sync Lots Now</string>
+    <string name="settings_backup_title">Local Data Portability</string>
+    <string name="settings_export_json">Export JSON Backup</string>
+    <string name="settings_import_json">Import JSON Backup</string>
+    <string name="settings_language">App Language</string>
+    <string name="settings_privacy">Privacy Policy</string>
+    <string name="settings_open_paywall">Manage GrainSpec Pro</string>
+</resources>

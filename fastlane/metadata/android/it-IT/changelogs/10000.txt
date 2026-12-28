@@ -1,0 +1,1 @@
+Versione iniziale 1.0.0 di GrainSpec: Lente macro 10x, xylarium offline di oltre 85 specie, simulatore interattivo di movimento EMC, atlante di triage difetti, registro lotti CSV/JSON e opzione Pro con IA Gemini 2.5 Flash e PDF di specifiche.

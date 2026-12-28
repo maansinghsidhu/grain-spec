@@ -1,0 +1,19 @@
+GrainSpec è l’identificatore di legno offline, xylarium botanico e laboratorio di umidità per ebanisti, liutai e falegnami.
+
+Identifica legni duri e teneri in bottega senza lenti macro esterne, pubblicità o obblighi di registrazione.
+
+FUNZIONI GRATUITE (100% OFFLINE E SENZA PUBBLICITÀ)
+• Xylarium botanico di oltre 85 specie e chiave macro: Filtra i legnami per porosità, raggi midollari, origine e durame.
+• Lente macro 10x CameraX: Ingrandimento digitale con scala millimetrica e condivisione Android.
+• Simulatore interattivo di movimento EMC: Prevedi l’espansione tangenziale, radiale e rift regolando l’umidità di bottega e ambiente.
+• Comparatore Janka e densità: Confronta durezza (lbf) e stabilità T/R fianco a fianco.
+• Atlante di triage dei difetti: Identifica cause, resa e protocolli di essiccazione.
+• Registro lotti di legname ed export CSV sicuro.
+
+GRAINSPEC PRO STUDIO
+• ID foto testa/faccia con IA Gemini 2.5 Flash e avvisi di tossicità.
+• PDF di specifiche del legno pronti per i clienti.
+• Backup cloud con Google Sign-In e Cloud Firestore.
+
+PRIVACY
+Nessuna pubblicità o tracciamento. Le funzioni principali operano 100% offline.

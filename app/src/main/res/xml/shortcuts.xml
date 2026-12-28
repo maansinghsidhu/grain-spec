@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="open_macro_loupe"
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher_foreground"
+        android:shortcutShortLabel="@string/shortcut_loupe_short"
+        android:shortcutLongLabel="@string/shortcut_loupe_long">
+        <intent
+            android:action="com.northfield.grainspec.action.OPEN_LOUPE"
+            android:targetPackage="com.northfield.grainspec"
+            android:targetClass="com.northfield.grainspec.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_movement_sim"
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher_foreground"
+        android:shortcutShortLabel="@string/shortcut_movement_short"
+        android:shortcutLongLabel="@string/shortcut_movement_long">
+        <intent
+            android:action="com.northfield.grainspec.action.OPEN_MOVEMENT"
+            android:targetPackage="com.northfield.grainspec"
+            android:targetClass="com.northfield.grainspec.MainActivity" />
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,20 @@
+GrainSpec is the offline-first wood species identifier, botanical xylarium, and woodworking moisture-movement bench built for fine woodworkers, luthiers, cabinetmakers, and sawyers.
+
+Identify hardwood and softwood lumber in the shop without external macro clip-ons, banner ads, or mandatory sign-up walls.
+
+KEY FREE FEATURES (100% OFFLINE & AD-FREE)
+• 85+ Species Botanical Xylarium & Macro Key: Filter domestic and exotic timbers by ring-porous vs. diffuse-porous anatomy, tyloses plugs, medullary ray width, origin, and heartwood tone.
+• 10x CameraX Macro Loupe Reticle: Torch-assisted digital magnification with a calibrated millimeter scale bar and Android Share Target ("Inspect Lumber Photo").
+• Interactive End-Grain & EMC Movement Simulator: Preview ring-porous and diffuse-porous cross-sections while scrubbing Shop & Ambient EMC% sliders to compute exact tangential, radial, and rift expansion in millimeters and inches.
+• Janka Hardness & Specific Gravity Side-by-Side Comparator: Compare hardness (lbf), density, and T/R stability ratios across species.
+• Board-Defect Triage Atlas: Visual identification, root causes, salvage yield %, and kiln/milling remediation protocols for end-check, wane, windshake, case-hardening, powderpost beetle exit holes, cup/bow, honeycombing, and spalting.
+• Shop Lumber Lot Log & Formula-Safe CSV Export: Track board feet, moisture content %, dimensions, and defect notes offline.
+
+GRAINSPEC PRO STUDIO (OPTIONAL UPGRADE)
+• Gemini 2.5 Flash Multimodal End-Grain & Face-Grain Photo ID with botanical lookalike comparisons and dust-toxicity/silica warnings.
+• Client-Ready Timber Specification & Defect Audit PDF sheets.
+• Optional Multi-Device Workshop Backup via Google Sign-In & Cloud Firestore.
+• Unlimited moisture acclimation history.
+
+PRIVACY PROMISE
+Zero ads, zero behavioral trackers, and zero forced login walls. Core species atlas, macro loupe, EMC calculator, and shop lot logs work completely offline.

@@ -1,0 +1,1 @@
+Initial GrainSpec 1.0.0 release: 10x Macro Loupe reticle, 85+ species offline xylarium, interactive EMC seasonal wood-movement Canvas, board-defect triage atlas, lumber lot CSV/JSON log, and optional GrainSpec Pro Gemini AI photo ID & PDF spec sheets.
