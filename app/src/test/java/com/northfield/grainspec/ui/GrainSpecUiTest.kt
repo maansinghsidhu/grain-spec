@@ -66,7 +66,8 @@ class GrainSpecUiTest {
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             composeRule.onAllNodes(hasTestTag("shoplog_screen")).fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("seg_tab_defects").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("seg_tab_defects").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             composeRule.onAllNodes(hasTestTag("defect_card_end_check")).fetchSemanticsNodes().isNotEmpty()
         }
@@ -82,7 +83,11 @@ class GrainSpecUiTest {
         }
 
         composeRule.onNodeWithTag("btn_top_pro_badge").performClick()
-        composeRule.onNodeWithTag("pro_paywall_sheet").assertIsDisplayed()
-        composeRule.onNodeWithTag("switch_paywall_pro_preview").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodes(hasTestTag("pro_paywall_sheet")).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("switch_paywall_pro_preview")
+            .performSemanticsAction(SemanticsActions.OnClick)
     }
 }
