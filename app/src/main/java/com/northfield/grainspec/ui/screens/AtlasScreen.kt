@@ -398,6 +398,12 @@ private fun SpeciesMonographSheet(
                 )
             }
 
+            MonographActionButtons(
+                onSimulate = onSimulate,
+                onShareText = onShareText,
+                onExportPdf = onExportPdf,
+            )
+
             HorizontalDivider()
 
             Text(stringResource(R.string.monograph_macro_section), style = MaterialTheme.typography.titleMedium)
@@ -434,11 +440,6 @@ private fun SpeciesMonographSheet(
                 }
             }
 
-            MonographActionButtons(
-                onSimulate = onSimulate,
-                onShareText = onShareText,
-                onExportPdf = onExportPdf,
-            )
             Spacer(modifier = Modifier.height(18.dp))
         }
     }
