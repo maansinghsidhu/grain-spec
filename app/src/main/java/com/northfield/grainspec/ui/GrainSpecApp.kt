@@ -17,9 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Inventory2
-import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Straighten
@@ -390,7 +390,7 @@ private fun BenchBottomNav(
         NavigationBarItem(
             selected = activeWorkspace == GrainWorkspace.ATLAS,
             onClick = { onSelectWorkspace(GrainWorkspace.ATLAS) },
-            icon = { Icon(Icons.Rounded.MenuBook, contentDescription = null) },
+            icon = { Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null) },
             label = { Text(stringResource(R.string.nav_atlas)) },
             modifier = Modifier.testTag("nav_atlas"),
         )
